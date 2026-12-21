@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POGOO | Turannu Pinne Pogoo</title>
+<style>
+:root{--ink:#142433;--green:#19a879;--gold:#f4c64e;--muted:#667788;--bg:#f3f6f8}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}.wrap{max-width:480px;margin:auto;min-height:100vh;background:white;box-shadow:0 0 30px #10203012}.hero{background:var(--ink);color:white;padding:24px 22px 28px;border-radius:0 0 26px 26px}.brand{font-size:26px;font-weight:900;letter-spacing:1.5px}.brand span{color:var(--gold)}.tag{color:#c6d2dc;font-size:13px;margin-top:2px}.hero h1{font-size:25px;line-height:1.15;margin:26px 0 8px}.hero p{margin:0;color:#d0dae2}.content{padding:20px}.section{font-weight:800;font-size:16px;margin:4px 0 12px}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:13px 12px;border:1px solid #dce3e8;border-radius:11px;font:inherit;background:white;color:var(--ink)}.vehicles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vehicle{border:1px solid #dce3e8;border-radius:13px;padding:12px 6px;text-align:center;cursor:pointer;background:white}.vehicle.active{border:2px solid var(--green);background:#effaf6;padding:11px 5px}.vehicle .emoji{font-size:25px}.vehicle strong{display:block;font-size:12px;margin-top:5px}.vehicle small{color:var(--muted);font-size:10px}.btn{width:100%;border:0;background:var(--green);color:white;padding:15px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;margin-top:12px}.btn:disabled{opacity:.5;cursor:not-allowed}.note{font-size:11px;color:var(--muted);margin-top:14px}.result{display:none;margin-top:16px;border:1px solid #cfe9dd;background:#f2fbf7;padding:15px;border-radius:14px}.result h3{margin:0 0 8px}.price{font-size:26px;font-weight:900;color:var(--green)}.foot{padding:10px 20px 25px;text-align:center;color:var(--muted);font-size:11px}.pill{display:inline-block;background:#fff4d4;color:#74560b;padding:4px 9px;border-radius:30px;font-size:10px;font-weight:800;margin-top:12px}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><div class="brand">PO<span>GOO</span></div><div class="tag">TURANNU PINNE POGOO</div><h1>Book your ride.<br>Move your goods.</h1><p>Book a nearby vehicle and move your goods with ease.</p><div class="pill">POGOO • EARLY PILOT</div></header>
+<section class="content"><div class="section">Where should we pick up?</div>
+<div class="field"><label for="pickup">PICKUP LOCATION</label><input id="pickup" maxlength="200" placeholder="Enter pickup area or address"></div>
+<div class="field"><label for="drop">DROP LOCATION</label><input id="drop" maxlength="200" placeholder="Enter destination"></div>
+<div class="section" style="margin-top:22px">Choose your vehicle</div>
+<div class="vehicles" id="vehicles">
+<div class="vehicle active" data-type="Bike" data-rate="18"><div class="emoji">🏍️</div><strong>Bike</strong><small>Small parcels</small></div>
+<div class="vehicle" data-type="3 Wheeler" data-rate="35"><div class="emoji">🛺</div><strong>3 Wheeler</strong><small>Small loads</small></div>
+<div class="vehicle" data-type="Tata Ace" data-rate="55"><div class="emoji">🚚</div><strong>Tata Ace</strong><small>Large goods</small></div>
+</div>
+<div class="field"><label for="goods">WHAT ARE YOU SENDING?</label><input id="goods" maxlength="200" placeholder="e.g. cartons, furniture, shop stock"></div>
+<div class="field"><label for="fullname">FULL NAME (FOR NEW ACCOUNTS)</label><input id="fullname" autocomplete="name" maxlength="80" placeholder="Your name"></div>
+<div class="field"><label for="phone">MOBILE NUMBER (10 DIGITS)</label><input id="phone" type="tel" inputmode="numeric" placeholder="Your mobile number" maxlength="10"></div>
+<div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
+<div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+<div class="field"><label for="authmode">ACCOUNT ACTION</label><select id="authmode"><option value="signup">Create new customer account</option><option value="login">Sign in to existing account</option></select></div>
+<button class="btn" id="quote">Sign in / Create account</button>
+<div class="result" id="result" aria-live="polite"><h3 id="resultTitle">Status</h3><div id="summary"></div><div class="price" id="price">—</div><p class="note" id="resultNote"></p></div>
+<div class="result" id="accountBox" style="display:none"><h3>Signed in</h3><div id="accountInfo"></div><button class="btn" id="signout" type="button">Sign out</button></div>
+<p class="note">Create an account or sign in to save bookings. Driver matching, live GPS, OTP login and payments are not enabled yet.</p>
+</section><footer class="foot">POGOO • Working name only • Name can be changed later</footer></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script>
+const SUPABASE_URL = "https://iuchsuysmxcxanlxycvm.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_bYQcku5bX7Fk2XAEyNmUgQ_Tie1XzNu";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+let selected = {type:'Bike', rate:18};
+let currentUser = null;
+
+const $ = id => document.getElementById(id);
+function showMessage(title, message, note='') {
+  $('resultTitle').textContent = title;
+  $('summary').textContent = message;
+  $('price').textContent = '';
+  $('resultNote').textContent = note;
+  $('result').style.display = 'block';
+  $('result').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function setBusy(busy) {
+  $('quote').disabled = busy;
+  $('quote').textContent = busy ? 'Please wait…' : (currentUser ? 'Create transport booking' : 'Sign in / Create account');
+}
+document.querySelectorAll('.vehicle').forEach(el => el.addEventListener('click', () => {
+  document.querySelectorAll('.vehicle').forEach(v => v.classList.remove('active'));
+  el.classList.add('active');
+  selected = {type:el.dataset.type, rate:Number(el.dataset.rate)};
+}));
+
+// Saves the phone number given at sign-up into the profile (the database creates the profile itself).
+async function syncProfile(user) {
+  const meta = user.user_metadata || {};
+  if (!/^\d{10}$/.test(meta.phone || '')) return;
+  const {data:p} = await supabaseClient.from('profiles').select('phone,full_name').eq('id', user.id).maybeSingle();
+  if (p && !p.phone) {
+    await supabaseClient.from('profiles').update({phone: meta.phone, full_name: p.full_name || meta.full_name || ''}).eq('id', user.id);
+  }
+}
+
+async function refreshSession() {
+  const {data:{session}} = await supabaseClient.auth.getSession();
+  currentUser = session?.user || null;
+  if (currentUser) {
+    $('accountBox').style.display = 'block';
+    $('accountInfo').textContent = currentUser.email || 'Signed-in customer';
+    $('quote').textContent = 'Create transport booking';
+    $('authmode').value = 'login';
+    syncProfile(currentUser);
+  } else {
+    $('accountBox').style.display = 'none';
+    $('quote').textContent = 'Sign in / Create account';
+  }
+}
+supabaseClient.auth.onAuthStateChange(() => { setTimeout(refreshSession, 0); });
+
+$('quote').addEventListener('click', async () => {
+  setBusy(true);
+  try {
+    const mode = $('authmode').value;
+    const email = $('email').value.trim();
+    const password = $('password').value;
+    const fullName = $('fullname').value.trim();
+    const phone = $('phone').value.trim();
+
+    if (!currentUser) {
+      if (!email || !password) throw new Error('Enter your email address and password.');
+      if (password.length < 6) throw new Error('Password must be at least 6 characters.');
+      if (mode === 'signup') {
+        if (!fullName) throw new Error('For a new account, enter your full name.');
+        if (!/^\d{10}$/.test(phone)) throw new Error('Enter a 10-digit mobile number.');
+        const {data, error} = await supabaseClient.auth.signUp({
+          email, password, options: {data: {full_name: fullName, phone}}
+        });
+        if (error) throw error;
+        if (!data.user) throw new Error('Account could not be created. Please try again.');
+        showMessage('Account created', 'Your customer account has been created.',
+          data.session ? 'You can now create a booking.' : 'Check your email to confirm your account, then sign in.');
+        await refreshSession();
+        return;
+      } else {
+        const {error} = await supabaseClient.auth.signInWithPassword({email, password});
+        if (error) throw error;
+        await refreshSession();
+        showMessage('Signed in', 'You are signed in. Enter pickup and drop locations, then tap Create transport booking.');
+        return;
+      }
+    }
+
+    const pickup = $('pickup').value.trim();
+    const drop = $('drop').value.trim();
+    const goods = $('goods').value.trim();
+    if (!pickup || !drop) throw new Error('Enter both pickup and drop locations.');
+    const {data:{user}} = await supabaseClient.auth.getUser();
+    if (!user) throw new Error('Your session expired. Please sign in again.');
+
+    const {data, error} = await supabaseClient.from('bookings').insert({
+      customer_id: user.id,
+      pickup_text: pickup,
+      drop_text: drop,
+      vehicle_type: selected.type,
+      goods_note: goods || null
+    }).select('id').single();
+
+    if (error) throw new Error('Booking could not be saved: ' + error.message);
+    showMessage('Booking request saved', 'Booking reference: ' + data.id,
+      'Your request is saved. Driver matching, final fare and payment are not connected yet.');
+  } catch (err) {
+    showMessage('Please check', err.message || 'Something went wrong.');
+  } finally {
+    setBusy(false);
+  }
+});
+
+$('signout').addEventListener('click', async () => {
+  const {error} = await supabaseClient.auth.signOut();
+  if (error) showMessage('Sign out failed', error.message);
+  else {
+    await refreshSession();
+    showMessage('Signed out', 'You have signed out successfully.');
+  }
+});
+
+refreshSession();
+</script></body></html>
