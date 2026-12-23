@@ -4,48 +4,48 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>POGOO — Book • Ride • Deliver</title>
+  <script>
+    // EDIT THESE TWO LINES ONLY (Supabase Project Settings -> API)
+    window.POGOO_SUPABASE = {
+      url: "https://YOUR_PROJECT_ID.supabase.co",
+      anonKey: "YOUR_SUPABASE_ANON_KEY"
+    };
+  </script>
   <style>
-    :root{
-      --bg:#eef2f7;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#dbe3ee;
-      --navy:#0a2a6e;--orange:#f56a00;--orange-dark:#d95b00;--radius:16px;
-    }
+    :root{--bg:#eef2f7;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#dbe3ee;--navy:#0a2a6e;--orange:#f56a00;--orange-dark:#d95b00;--radius:16px}
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.35}
     .wrap{max-width:520px;margin:0 auto;padding:10px 10px 28px}
-    header.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;box-shadow:0 4px 14px rgba(10,42,110,.05)}
+    header.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px}
     .logo-wrap{display:flex;align-items:center;gap:9px}
-    .logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--navy),#1644a8);display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;box-shadow:inset 0 -2px 0 rgba(245,106,0,.85)}
+    .logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--navy),#1644a8);display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px}
     .wordmark{font-size:21px;font-weight:950;letter-spacing:-.5px;line-height:1}
     .wordmark .po{color:var(--navy)}.wordmark .goo{color:var(--orange)}
     .tagline{font-size:10px;font-weight:600;color:var(--muted);margin-top:2px}
-    .pill{font-size:10px;font-weight:800;letter-spacing:.4px;padding:5px 9px;border-radius:999px;background:#fff4ec;color:var(--orange-dark);border:1px solid #ffd5b8}
-    .hero{position:relative;overflow:hidden;border-radius:var(--radius);background:var(--navy);color:#fff;min-height:110px;display:flex;align-items:flex-end;margin-bottom:10px;border:1px solid var(--line)}
-    .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.62}
-    .hero-content{position:relative;z-index:1;padding:12px 14px;width:100%;background:linear-gradient(to top,rgba(10,42,110,.92),rgba(10,42,110,.18))}
-    .hero h1{margin:0;font-size:16px;font-weight:800}.hero p{margin:2px 0 0;font-size:12px;color:#e2e8f0}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px;box-shadow:0 4px 14px rgba(15,23,42,.04)}
-    .card h2,.card h3{margin:0 0 8px;font-size:13px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.4px}
+    .pill{font-size:10px;font-weight:800;padding:5px 9px;border-radius:999px;background:#fff4ec;color:var(--orange-dark);border:1px solid #ffd5b8}
+    .hero{position:relative;overflow:hidden;border-radius:var(--radius);background:var(--navy);color:#fff;min-height:105px;display:flex;align-items:flex-end;margin-bottom:10px}
+    .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6}
+    .hero-content{position:relative;z-index:1;padding:12px 14px;width:100%;background:linear-gradient(to top,rgba(10,42,110,.92),rgba(10,42,110,.2))}
+    .hero h1{margin:0;font-size:16px}.hero p{margin:2px 0 0;font-size:12px;color:#e2e8f0}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+    .card h2,.card h3{margin:0 0 8px;font-size:13px;color:var(--navy);text-transform:uppercase}
     .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .field{position:relative;margin-bottom:8px}
     label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
-    input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:11px;font-size:13px;color:var(--ink);background:#f8fafc;outline:none}
-    input:focus{background:#fff;border-color:var(--navy);box-shadow:0 0 0 3px rgba(10,42,110,.1)}
-    .suggestions{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border:1px solid var(--line);border-radius:11px;margin-top:3px;box-shadow:0 12px 24px rgba(15,23,42,.14);display:none;max-height:170px;overflow:auto}
+    input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:11px;font-size:13px;background:#f8fafc}
+    .suggestions{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border:1px solid var(--line);border-radius:11px;display:none;max-height:160px;overflow:auto}
     .suggestions.open{display:block}
     .suggestions div{padding:8px 10px;font-size:12px;cursor:pointer;border-bottom:1px solid #f1f5f9}
-    .suggestions div:hover{background:#fff4ec}
     .vehicles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
-    .veh{border:1.5px solid var(--line);border-radius:13px;padding:6px;text-align:center;cursor:pointer;background:#fff;transition:.15s ease}
-    .veh.active{border-color:var(--orange);background:linear-gradient(180deg,#fffaf5 0%,#fff2e6 100%);box-shadow:0 4px 12px rgba(245,106,0,.14)}
+    .veh{border:1.5px solid var(--line);border-radius:13px;padding:6px;text-align:center;cursor:pointer;background:#fff}
+    .veh.active{border-color:var(--orange);background:#fff4ec}
     .veh-photo{width:100%;height:74px;border-radius:9px;overflow:hidden;background:#f8fafc;display:flex;align-items:center;justify-content:center;margin-bottom:5px}
-    .veh-photo img{width:100%;height:100%;object-fit:cover;display:block}
-    .veh-name{font-weight:800;font-size:12px;color:var(--navy)}.veh-rate{font-size:10px;color:var(--muted);font-weight:600}
-    .estimate{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid var(--line);margin-bottom:9px}
-    .estimate .price{font-size:21px;font-weight:900;color:var(--navy)}.estimate .meta{font-size:12px;font-weight:700}.estimate .sub{font-size:10px;color:var(--muted)}
-    .btn{width:100%;padding:12px 14px;border:none;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;background:var(--orange);color:#fff}
-    .btn:disabled{opacity:.6;cursor:not-allowed}
-    .btn.secondary{background:var(--navy)}
-    .btn.ghost{background:#eef2f7;color:var(--ink);margin-top:8px}
+    .veh-photo img{width:100%;height:100%;object-fit:cover}
+    .veh-name{font-weight:800;font-size:12px;color:var(--navy)}.veh-rate{font-size:10px;color:var(--muted)}
+    .estimate{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid var(--line);margin-bottom:9px}
+    .estimate .price{font-size:21px;font-weight:900;color:var(--navy)}
+    .btn{width:100%;padding:12px;border:none;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;background:var(--orange);color:#fff}
+    .btn.secondary{background:var(--navy)}.btn.ghost{background:#eef2f7;color:var(--ink);margin-top:8px}
     .acc-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
     .acc-body{display:none;margin-top:10px}.acc-body.open{display:block}
     .tabs{display:flex;gap:6px;margin-bottom:8px}
@@ -60,333 +60,80 @@
 <body>
   <div class="wrap">
     <header class="topbar">
-      <div class="logo-wrap">
-        <div class="logo-mark">P</div>
-        <div>
-          <div class="wordmark"><span class="po">PO</span><span class="goo">GOO</span></div>
-          <div class="tagline">Book • Ride • Deliver</div>
-        </div>
-      </div>
+      <div class="logo-wrap"><div class="logo-mark">P</div><div><div class="wordmark"><span class="po">PO</span><span class="goo">GOO</span></div><div class="tagline">Book • Ride • Deliver</div></div></div>
       <span class="pill">SUPABASE PILOT</span>
     </header>
-
     <section class="hero">
-      <img
-        src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=900&q=60"
-        alt="POGOO Kerala road"
-      />
-      <div class="hero-content">
-        <h1>Local Rides & Parcel Dispatch</h1>
-        <p>Bike, 3 Wheeler & Tata Ace estimates</p>
-      </div>
+      <img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=900&q=60" alt="POGOO Kerala road" />
+      <div class="hero-content"><h1>Local Rides & Parcel Dispatch</h1><p>Bike, 3 Wheeler & Tata Ace estimates</p></div>
     </section>
-
     <section class="card">
       <h2>Trip & Parcel Details</h2>
       <div class="row">
-        <div class="field"><label for="pickup">Pickup</label><input id="pickup" type="text" placeholder="Kozhikode Beach" autocomplete="off" /><div class="suggestions" id="pickupSug"></div></div>
-        <div class="field"><label for="drop">Drop</label><input id="drop" type="text" placeholder="Railway Station" autocomplete="off" /><div class="suggestions" id="dropSug"></div></div>
+        <div class="field"><label for="pickup">Pickup</label><input id="pickup" placeholder="Kozhikode Beach" autocomplete="off" /><div class="suggestions" id="pickupSug"></div></div>
+        <div class="field"><label for="drop">Drop</label><input id="drop" placeholder="Railway Station" autocomplete="off" /><div class="suggestions" id="dropSug"></div></div>
       </div>
       <div class="row">
-        <div class="field"><label for="senderName">Sender Name</label><input id="senderName" type="text" placeholder="Arjun" /></div>
+        <div class="field"><label for="senderName">Sender Name</label><input id="senderName" placeholder="Arjun" /></div>
         <div class="field"><label for="senderPhone">Sender Number</label><input id="senderPhone" type="tel" placeholder="98470XXXXX" /></div>
       </div>
       <div class="row">
-        <div class="field"><label for="receiverName">Receiver Name</label><input id="receiverName" type="text" placeholder="Meera" /></div>
+        <div class="field"><label for="receiverName">Receiver Name</label><input id="receiverName" placeholder="Meera" /></div>
         <div class="field"><label for="receiverPhone">Receiver Number</label><input id="receiverPhone" type="tel" placeholder="94470XXXXX" /></div>
       </div>
-
       <label>Select Vehicle</label>
       <div class="vehicles" id="vehicleList">
-        <div class="veh active" data-vehicle="bike" data-base="25" data-perkm="7">
-          <div class="veh-photo">
-            <img src="./1798041609259.png" alt="POGOO Bike with delivery box" onerror="this.replaceWith(fallbackSvg('bike'))" />
-          </div>
-          <div class="veh-name">Bike</div><div class="veh-rate">₹25 + ₹7/km</div>
-        </div>
-        <div class="veh" data-vehicle="auto" data-base="45" data-perkm="14">
-          <div class="veh-photo">
-            <img src="./1798041610424.png" alt="POGOO 3 Wheeler Auto" onerror="this.replaceWith(fallbackSvg('auto'))" />
-          </div>
-          <div class="veh-name">3 Wheeler</div><div class="veh-rate">₹45 + ₹14/km</div>
-        </div>
-        <div class="veh" data-vehicle="ace" data-base="180" data-perkm="28">
-          <div class="veh-photo">
-            <img src="./1798041611304.png" alt="POGOO Tata Ace Mini Truck" onerror="this.replaceWith(fallbackSvg('ace'))" />
-          </div>
-          <div class="veh-name">Tata Ace</div><div class="veh-rate">₹180 + ₹28/km</div>
-        </div>
+        <div class="veh active" data-vehicle="bike" data-base="25" data-perkm="7"><div class="veh-photo"><img src="./1798041609259.png" alt="Bike" onerror="this.replaceWith(fallbackSvg('bike'))" /></div><div class="veh-name">Bike</div><div class="veh-rate">₹25 + ₹7/km</div></div>
+        <div class="veh" data-vehicle="auto" data-base="45" data-perkm="14"><div class="veh-photo"><img src="./1798041610424.png" alt="3 Wheeler" onerror="this.replaceWith(fallbackSvg('auto'))" /></div><div class="veh-name">3 Wheeler</div><div class="veh-rate">₹45 + ₹14/km</div></div>
+        <div class="veh" data-vehicle="ace" data-base="180" data-perkm="28"><div class="veh-photo"><img src="./1798041611304.png" alt="Tata Ace" onerror="this.replaceWith(fallbackSvg('ace'))" /></div><div class="veh-name">Tata Ace</div><div class="veh-rate">₹180 + ₹28/km</div></div>
       </div>
-
-      <div class="field"><label for="goods">Goods / Notes (optional)</label><input id="goods" type="text" placeholder="Weight, fragile item, note..." /></div>
-
-      <div class="estimate">
-        <div><div class="meta" id="estimateMeta">6.0 km • Bike</div><div class="sub">Pilot fare estimate (tolls extra)</div></div>
-        <div class="price" id="estimatePrice">₹67</div>
-      </div>
-
+      <div class="field"><label for="goods">Goods / Notes (optional)</label><input id="goods" placeholder="Weight, fragile item, note..." /></div>
+      <div class="estimate"><div><div id="estimateMeta" style="font-weight:700;font-size:12px">6.0 km • Bike</div><div style="font-size:10px;color:var(--muted)">Pilot fare estimate</div></div><div class="price" id="estimatePrice">₹67</div></div>
       <button class="btn" id="bookBtn" type="button">Confirm Pilot Booking</button>
       <div class="notice" id="bookingNotice"></div>
     </section>
-
-    <section class="card" id="accountBox">
-      <div class="acc-head" id="accToggle">
-        <h3 style="margin:0">Account <span id="sessionStatus" style="font-weight:500;color:var(--muted);text-transform:none">(Guest)</span></h3>
-        <span style="font-size:12px;font-weight:800;color:var(--orange)" id="accToggleLabel">Hide</span>
-      </div>
-
+    <section class="card">
+      <div class="acc-head" id="accToggle"><h3 style="margin:0">Account <span id="sessionStatus" style="font-weight:500;color:var(--muted);text-transform:none">(Guest)</span></h3><span id="accToggleLabel" style="font-size:12px;font-weight:800;color:var(--orange)">Hide</span></div>
       <div class="acc-body open" id="accBody">
         <div id="authForms">
-          <div class="tabs">
-            <button class="tab active" id="tabSignup" type="button">New account</button>
-            <button class="tab" id="tabSignin" type="button">Sign in</button>
-          </div>
+          <div class="tabs"><button class="tab active" id="tabSignup" type="button">New account</button><button class="tab" id="tabSignin" type="button">Sign in</button></div>
           <form id="accountForm">
-            <div class="row" id="signupExtra">
-              <div class="field"><label for="accName">Full Name</label><input id="accName" type="text" placeholder="Your name" /></div>
-              <div class="field"><label for="accMobile">Mobile</label><input id="accMobile" type="tel" placeholder="+91..." /></div>
-            </div>
-            <div class="row">
-              <div class="field"><label for="accEmail">Email</label><input id="accEmail" type="email" placeholder="you@example.com" required /></div>
-              <div class="field"><label for="accPassword">Password</label><input id="accPassword" type="password" placeholder="Min 6 chars" required /></div>
-            </div>
+            <div class="row" id="signupExtra"><div class="field"><label for="accName">Full Name</label><input id="accName" placeholder="Your name" /></div><div class="field"><label for="accMobile">Mobile</label><input id="accMobile" type="tel" placeholder="+91..." /></div></div>
+            <div class="row"><div class="field"><label for="accEmail">Email</label><input id="accEmail" type="email" required /></div><div class="field"><label for="accPassword">Password</label><input id="accPassword" type="password" required /></div></div>
             <button class="btn secondary" id="accSubmitBtn" type="submit">Create Account</button>
           </form>
         </div>
-
-        <div id="signedInPanel" style="display:none">
-          <div id="profileSummary" style="font-size:13px;margin-bottom:8px"></div>
-          <strong style="font-size:12px;color:var(--navy)">Recent Bookings</strong>
-          <div id="bookingHistory"></div>
-          <button class="btn ghost" id="signOutBtn" type="button">Sign out</button>
-        </div>
-
+        <div id="signedInPanel" style="display:none"><div id="profileSummary" style="font-size:13px;margin-bottom:8px"></div><strong style="font-size:12px;color:var(--navy)">Recent Bookings</strong><div id="bookingHistory"></div><button class="btn ghost" id="signOutBtn" type="button">Sign out</button></div>
         <div class="notice" id="accountNotice"></div>
       </div>
     </section>
   </div>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    function fallbackSvg(type) {
-      const ns = "http://www.w3.org/2000/svg";
-      const svg = document.createElementNS(ns, "svg");
-      svg.setAttribute("viewBox", "0 0 110 70");
-      svg.setAttribute("width", "100%");
-      svg.setAttribute("height", "100%");
-      const paths = {
-        bike: '<rect x="14" y="16" width="26" height="22" rx="3" fill="#f56a00"/><path d="M24 44l10-6h26l8-16h11l-4 18c-1 4-4 7-9 7H24z" fill="#0a2a6e"/><circle cx="29" cy="50" r="9.5" fill="#1e293b"/><circle cx="82" cy="50" r="9.5" fill="#1e293b"/>',
-        auto: '<path d="M22 18c0-6 5-9 13-9h35c9 0 15 5 17 14l2 14H22V18z" fill="#facc15"/><path d="M22 25h67v23H22z" fill="#15803d"/><circle cx="32" cy="51" r="8.5" fill="#1e293b"/><circle cx="79" cy="51" r="8.5" fill="#1e293b"/>',
-        ace: '<rect x="12" y="22" width="52" height="27" rx="2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/><path d="M64 25h18c3 0 6 2 8 6l5 10v8H64V25z" fill="#fff" stroke="#0a2a6e" stroke-width="1.5"/><rect x="64" y="42" width="31" height="4" fill="#f56a00"/><circle cx="29" cy="51" r="8.5" fill="#1e293b"/><circle cx="80" cy="51" r="8.5" fill="#1e293b"/>'
-      };
-      svg.innerHTML = paths[type] || paths.bike;
-      return svg;
-    }
-
-    (function () {
-      const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
-      const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-      const PLACES = [
-        { name: "Kozhikode Beach", lat: 11.2588, lon: 75.7664 },
-        { name: "Calicut Railway Station", lat: 11.2456, lon: 75.7815 },
-        { name: "Mavoor Road Junction", lat: 11.2554, lon: 75.7842 },
-        { name: "Hilite Mall, Kozhikode", lat: 11.2489, lon: 75.8335 },
-        { name: "Thalassery Town", lat: 11.7497, lon: 75.4890 },
-        { name: "Kannur Bus Stand", lat: 11.8745, lon: 75.3704 },
-        { name: "Kochi Vyttila Hub", lat: 9.9674, lon: 76.3208 },
-        { name: "Mysuru Palace", lat: 12.3052, lon: 76.6552 }
-      ];
-
-      const pickupInput = document.getElementById("pickup");
-      const dropInput = document.getElementById("drop");
-      const pickupSug = document.getElementById("pickupSug");
-      const dropSug = document.getElementById("dropSug");
-      const vehicleNodes = Array.from(document.querySelectorAll(".veh"));
-      const estimateMeta = document.getElementById("estimateMeta");
-      const estimatePrice = document.getElementById("estimatePrice");
-      const bookBtn = document.getElementById("bookBtn");
-      const bookingNotice = document.getElementById("bookingNotice");
-
-      let selectedVehicle = { id: "bike", name: "Bike", base: 25, perKm: 7 };
-      let currentUser = null;
-
-      function haversineKm(a, b) {
-        const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lon - a.lon) * Math.PI / 180;
-        const lat1 = a.lat * Math.PI / 180, lat2 = b.lat * Math.PI / 180;
-        const x = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
-        return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
-      }
-      function findPlace(text) {
-        const q = text.trim().toLowerCase();
-        if (!q) return null;
-        return PLACES.find(p => p.name.toLowerCase() === q) || PLACES.find(p => p.name.toLowerCase().includes(q)) || null;
-      }
-      function updateEstimate() {
-        const p1 = findPlace(pickupInput.value), p2 = findPlace(dropInput.value);
-        let km = 6.0;
-        if (p1 && p2) km = Math.max(1.5, Number((haversineKm(p1, p2) * 1.25).toFixed(1)));
-        else if (pickupInput.value.trim() && dropInput.value.trim()) km = 8.5;
-        const fare = Math.round(selectedVehicle.base + km * selectedVehicle.perKm);
-        estimateMeta.textContent = `${km.toFixed(1)} km • ${selectedVehicle.name}`;
-        estimatePrice.textContent = `₹${fare}`;
-        return { km, fare };
-      }
-      function setupAutocomplete(input, box) {
-        function render() {
-          const q = input.value.trim().toLowerCase();
-          const matches = PLACES.filter(p => !q || p.name.toLowerCase().includes(q)).slice(0, 6);
-          box.innerHTML = matches.map(p => `<div data-val="${p.name}">${p.name}</div>`).join("");
-          box.classList.toggle("open", matches.length > 0);
-        }
-        input.addEventListener("focus", render);
-        input.addEventListener("input", () => { render(); updateEstimate(); });
-        box.addEventListener("click", (e) => {
-          const item = e.target.closest("[data-val]");
-          if (!item) return;
-          input.value = item.dataset.val;
-          box.classList.remove("open");
-          updateEstimate();
-        });
-      }
-      setupAutocomplete(pickupInput, pickupSug);
-      setupAutocomplete(dropInput, dropSug);
-      document.addEventListener("click", (e) => {
-        if (!e.target.closest(".field")) { pickupSug.classList.remove("open"); dropSug.classList.remove("open"); }
-      });
-
-      vehicleNodes.forEach(node => {
-        node.addEventListener("click", () => {
-          vehicleNodes.forEach(n => n.classList.remove("active"));
-          node.classList.add("active");
-          selectedVehicle = { id: node.dataset.vehicle, name: node.querySelector(".veh-name").textContent.trim(), base: Number(node.dataset.base), perKm: Number(node.dataset.perkm) };
-          updateEstimate();
-        });
-      });
-
-      const accToggle = document.getElementById("accToggle");
-      const accBody = document.getElementById("accBody");
-      const accToggleLabel = document.getElementById("accToggleLabel");
-      accToggle.addEventListener("click", () => {
-        const open = accBody.classList.toggle("open");
-        accToggleLabel.textContent = open ? "Hide" : "Open";
-      });
-
-      const tabSignup = document.getElementById("tabSignup");
-      const tabSignin = document.getElementById("tabSignin");
-      const signupExtra = document.getElementById("signupExtra");
-      const accSubmitBtn = document.getElementById("accSubmitBtn");
-      const accountForm = document.getElementById("accountForm");
-      const accountNotice = document.getElementById("accountNotice");
-      const authForms = document.getElementById("authForms");
-      const signedInPanel = document.getElementById("signedInPanel");
-      const profileSummary = document.getElementById("profileSummary");
-      const bookingHistory = document.getElementById("bookingHistory");
-      const sessionStatus = document.getElementById("sessionStatus");
-      const signOutBtn = document.getElementById("signOutBtn");
-      let mode = "signup";
-
-      function setMode(next) {
-        mode = next;
-        const isSignup = mode === "signup";
-        tabSignup.classList.toggle("active", isSignup);
-        tabSignin.classList.toggle("active", !isSignup);
-        signupExtra.style.display = isSignup ? "grid" : "none";
-        accSubmitBtn.textContent = isSignup ? "Create Account" : "Sign In";
-        accountNotice.className = "notice";
-      }
-      tabSignup.addEventListener("click", () => setMode("signup"));
-      tabSignin.addEventListener("click", () => setMode("signin"));
-
-      async function loadUserState(user) {
-        currentUser = user;
-        if (!user) {
-          sessionStatus.textContent = "(Guest)";
-          authForms.style.display = "block";
-          signedInPanel.style.display = "none";
-          return;
-        }
-        authForms.style.display = "none";
-        signedInPanel.style.display = "block";
-
-        const { data: profile } = await sb.from("profiles").select("*").eq("id", user.id).single();
-        const displayName = profile?.full_name || user.user_metadata?.full_name || user.email;
-        sessionStatus.textContent = `(${displayName})`;
-        profileSummary.innerHTML = `<strong>${displayName}</strong><br><span style="color:var(--muted)">${user.email}${profile?.mobile ? " • " + profile.mobile : ""}</span>`;
-
-        const { data: rows } = await sb.from("bookings").select("*").order("created_at", { ascending: false }).limit(5);
-        bookingHistory.innerHTML = (rows && rows.length)
-          ? rows.map(r => `<div class="booking-item"><strong>${r.ref_code}</strong> • ${r.pickup} → ${r.drop} (${r.vehicle}, ₹${r.fare_inr})</div>`).join("")
-          : `<div style="font-size:12px;color:var(--muted);margin-top:4px">No bookings yet.</div>`;
-      }
-
-      accountForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const fullName = document.getElementById("accName").value.trim();
-        const mobile = document.getElementById("accMobile").value.trim();
-        const email = document.getElementById("accEmail").value.trim().toLowerCase();
-        const password = document.getElementById("accPassword").value;
-
-        accSubmitBtn.disabled = true;
-        accountNotice.className = "notice";
-
-        if (mode === "signup") {
-          const { data, error } = awa it sb.auth.signUp({
-            email, password,
-            options: { data: { full_name: fullName || "Customer", mobile } }
-          });
-          accSubmitBtn.disabled = false;
-          if (error) { accountNotice.className = "notice warn"; accountNotice.textContent = error.message; return; }
-          if (data.user) await sb.from("profiles").upsert({ id: data.user.id, full_name: fullName || "Customer", mobile });
-          if (data.session) { accountNotice.className = "notice ok"; accountNotice.textContent = "Account created & signed in."; await loadUserState(data.session.user); }
-          else { accountNotice.className = "notice ok"; accountNotice.textContent = "Verification email sent. Confirm and then Sign in."; }
-        } else {
-          const { data, error } = await sb.auth.signInWithPassword({ email, password });
-          accSubmitBtn.disabled = false;
-          if (error) { accountNotice.className = "notice warn"; accountNotice.textContent = error.message; return; }
-          accountNotice.className = "notice ok"; accountNotice.textContent = "Signed in.";
-          await loadUserState(data.session.user);
-        }
-      });
-
-      signOutBtn.addEventListener("click", async () => { await sb.auth.signOut(); await loadUserState(null); });
-
-      bookBtn.addEventListener("click", async () => {
-        const pickup = pickupInput.value.trim(), drop = dropInput.value.trim();
-        const senderName = document.getElementById("senderName").value.trim();
-        const senderPhone = document.getElementById("senderPhone").value.trim();
-        const receiverName = document.getElementById("receiverName").value.trim();
-        const receiverPhone = document.getElementById("receiverPhone").value.trim();
-        const notes = document.getElementById("goods").value.trim();
-
-        if (!pickup || !drop || !senderName || !senderPhone || !receiverName || !receiverPhone) {
-          bookingNotice.className = "notice warn"; bookingNotice.textContent = "Pickup, Drop, Sender, Receiver വിവരങ്ങൾ പൂർത്തിയാക്കുക."; return;
-        }
-        if (!currentUser) {
-          bookingNotice.className = "notice warn"; bookingNotice.textContent = "ബുക്കിംഗ് സേവ് ചെയ്യാൻ ആദ്യം Account-ൽ Sign in ചെയ്യുക."; accBody.classList.add("open"); return;
-        }
-
-        const { km, fare } = updateEstimate();
-        const refCode = "PG-" + Math.floor(100000 + Math.random() * 900000);
-        bookBtn.disabled = true;
-
-        const { error } = await sb.from("bookings").insert({
-          user_id: currentUser.id, ref_code: refCode, pickup, drop_loc: drop,
-          sender_name: senderName, sender_phone: senderPhone,
-          receiver_name: receiverName, receiver_phone: receiverPhone,
-          vehicle: selectedVehicle.name, distance_km: km, fare_inr: fare, notes
-        });
-
-        bookBtn.disabled = false;
-        if (error) { bookingNotice.className = "notice warn"; bookingNotice.textContent = error.message; return; }
-        bookingNotice.className = "notice ok"; bookingNotice.textContent = `Booked (${refCode}): ${pickup} → ${drop} • ${selectedVehicle.name} (₹${fare})`;
-        await loadUserState(currentUser);
-      });
-
-      sb.auth.getSession().then(({ data }) => loadUserState(data.session?.user || null));
-      sb.auth.onAuthStateChange((_event, session) => loadUserState(session?.user || null));
-      updateEstimate();
+    function fallbackSvg(t){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 110 70");s.innerHTML=t==="auto"?'<rect x="22" y="20" width="66" height="28" rx="6" fill="#facc15"/>':t==="ace"?'<rect x="14" y="22" width="80" height="26" rx="4" fill="#fff" stroke="#0a2a6e" stroke-width="2"/>':'<rect x="16" y="20" width="76" height="26" rx="8" fill="#0a2a6e"/>';return s;}
+    (()=>{
+      const cfg=window.POGOO_SUPABASE||{};
+      const hasCfg=cfg.url&&!cfg.url.includes("YOUR_PROJECT_ID")&&cfg.anonKey&&!cfg.anonKey.includes("YOUR_SUPABASE_ANON_KEY");
+      const sb=hasCfg?window.supabase.createClient(cfg.url,cfg.anonKey):null;
+      const PLACES=[{name:"Kozhikode Beach",lat:11.2588,lon:75.7664},{name:"Calicut Railway Station",lat:11.2456,lon:75.7815},{name:"Mavoor Road Junction",lat:11.2554,lon:75.7842},{name:"Hilite Mall, Kozhikode",lat:11.2489,lon:75.8335},{name:"Thalassery Town",lat:11.7497,lon:75.489},{name:"Kannur Bus Stand",lat:11.8745,lon:75.3704},{name:"Kochi Vyttila Hub",lat:9.9674,lon:76.3208},{name:"Mysuru Palace",lat:12.3052,lon:76.6552}];
+      const pIn=pickup,dIn=drop,pBox=pickupSug,dBox=dropSug;
+      let veh={id:"bike",name:"Bike",base:25,perKm:7},user=null,mode="signup";
+      const dist=(a,b)=>{const R=6371,dLat=(b.lat-a.lat)*Math.PI/180,dLon=(b.lon-a.lon)*Math.PI/180,x=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));};
+      const findP=t=>!t.trim()?null:PLACES.find(p=>p.name.toLowerCase().includes(t.trim().toLowerCase()))||null;
+      const est=()=>{const a=findP(pIn.value),b=findP(dIn.value);let km=a&&b?Math.max(1.5,+(dist(a,b)*1.25).toFixed(1)):(pIn.value.trim()&&dIn.value.trim()?8.5:6);const fare=Math.round(veh.base+km*veh.perKm);estimateMeta.textContent=`${km.toFixed(1)} km • ${veh.name}`;estimatePrice.textContent=`₹${fare}`;return{km,fare};};
+      const bindAuto=(inp,box)=>{const r=()=>{const q=inp.value.trim().toLowerCase(),m=PLACES.filter(p=>!q||p.name.toLowerCase().includes(q)).slice(0,6);box.innerHTML=m.map(p=>`<div data-v="${p.name}">${p.name}</div>`).join("");box.classList.toggle("open",m.length>0);};inp.addEventListener("focus",r);inp.addEventListener("input",()=>{r();est();});box.addEventListener("click",e=>{const it=e.target.closest("[data-v]");if(it){inp.value=it.dataset.v;box.classList.remove("open");est();}});};
+      bindAuto(pIn,pBox);bindAuto(dIn,dBox);
+      document.querySelectorAll(".veh").forEach(n=>n.addEventListener("click",()=>{document.querySelectorAll(".veh").forEach(x=>x.classList.remove("active"));n.classList.add("active");veh={id:n.dataset.vehicle,name:n.querySelector(".veh-name").textContent.trim(),base:+n.dataset.base,perKm:+n.dataset.perkm};est();}));
+      accToggle.onclick=()=>accToggleLabel.textContent=accBody.classList.toggle("open")?"Hide":"Open";
+      const setM=m=>{mode=m;tabSignup.classList.toggle("active",m==="signup");tabSignin.classList.toggle("active",m==="signin");signupExtra.style.display=m==="signup"?"grid":"none";accSubmitBtn.textContent=m==="signup"?"Create Account":"Sign In";};
+      tabSignup.onclick=()=>setM("signup");tabSignin.onclick=()=>setM("signin");
+      const showWarn=(el,msg)=>{el.className="notice warn";el.textContent=msg;};
+      async function loadUser(u){user=u;if(!u){sessionStatus.textContent="(Guest)";authForms.style.display="block";signedInPanel.style.display="none";return;}authForms.style.display="none";signedInPanel.style.display="block";const {data:p}=await sb.from("profiles").select("*").eq("id",u.id).single();const name=p?.full_name||u.email;sessionStatus.textContent=`(${name})`;profileSummary.innerHTML=`<strong>${name}</strong><br><span style="color:var(--muted)">${u.email}</span>`;const {data:rows}=await sb.from("bookings").select("*").order("created_at",{ascending:false}).limit(5);bookingHistory.innerHTML=(rows&&rows.length)?rows.map(r=>`<div class="booking-item"><strong>${r.ref_code}</strong> • ${r.pickup} → ${r.drop_loc||r.drop} (${r.vehicle}, ₹${r.fare_inr})</div>`).join(""):'<div style="font-size:12px;color:var(--muted)">No bookings yet.</div>';}
+      accountForm.onsubmit=async e=>{e.preventDefault();if(!sb){showWarn(accountNotice,"Supabase URL / Anon Key ചേർത്തിട്ടില്ല (മുകളിലെ POGOO_SUPABASE നോക്കുക).");return;}const email=accEmail.value.trim().toLowerCase(),password=accPassword.value,full_name=accName.value.trim()||"Customer",mobile=accMobile.value.trim();accSubmitBtn.disabled=true;accountNotice.className="notice";const res=mode==="signup"?await sb.auth.signUp({email,password,options:{data:{full_name,mobile}}}):await sb.auth.signInWithPassword({email,password});accSubmitBtn.disabled=false;if(res.error){showWarn(accountNotice,res.error.message);return;}if(mode==="signup"&&res.data.user)await sb.from("profiles").upsert({id:res.data.user.id,full_name,mobile});if(res.data.session){accountNotice.className="notice ok";accountNotice.textContent="Signed in.";await loadUser(res.data.session.user);}else{accountNotice.className="notice ok";accountNotice.textContent="Verification email sent. Confirm and then Sign in.";}};
+      signOutBtn.onclick=async()=>{await sb.auth.signOut();await loadUser(null);};
+      bookBtn.onclick=async()=>{if(!pickup.value.trim()||!drop.value.trim()||!senderName.value.trim()||!senderPhone.value.trim()||!receiverName.value.trim()||!receiverPhone.value.trim()){showWarn(bookingNotice,"Pickup, Drop, Sender, Receiver വിവരങ്ങൾ പൂർത്തിയാക്കുക.");return;}if(!sb||!user){showWarn(bookingNotice,"ബുക്കിംഗ് സേവ് ചെയ്യാൻ ആദ്യം Account-ൽ Sign in ചെയ്യുക.");accBody.classList.add("open");return;}const {km,fare}=est(),ref="PG-"+Math.floor(1e5+Math.random()*9e5);bookBtn.disabled=true;const {error}=await sb.from("bookings").insert({user_id:user.id,ref_code:ref,pickup:pickup.value.trim(),drop_loc:drop.value.trim(),sender_name:senderName.value.trim(),sender_phone:senderPhone.value.trim(),receiver_name:receiverName.value.trim(),receiver_phone:receiverPhone.value.trim(),vehicle:veh.name,distance_km:km,fare_inr:fare,notes:goods.value.trim()});bookBtn.disabled=false;if(error){showWarn(bookingNotice,error.message);return;}bookingNotice.className="notice ok";bookingNotice.textContent=`Booked (${ref}): ${pickup.value.trim()} → ${drop.value.trim()} • ${veh.name} (₹${fare})`;await loadUser(user);};
+      if(sb){sb.auth.getSession().then(({data})=>loadUser(data.session?.user||null));sb.auth.onAuthStateChange((_e,s)=>loadUser(s?.user||null));}
+      est();
     })();
   </script>
 </body>
