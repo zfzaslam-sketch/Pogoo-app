@@ -6,15 +6,15 @@
   <title>POGOO — Book • Ride • Deliver</title>
   <style>
     :root{
-      --bg:#f1f5f9;
+      --bg:#eef2f7;
       --card:#ffffff;
       --ink:#0f172a;
       --muted:#64748b;
-      --line:#e2e8f0;
+      --line:#dbe3ee;
       --navy:#0a2a6e;
       --orange:#f56a00;
-      --brand:#0284c7;
-      --radius:14px;
+      --orange-dark:#d95b00;
+      --radius:16px;
     }
     *{box-sizing:border-box}
     body{
@@ -27,8 +27,10 @@
     .wrap{
       max-width:520px;
       margin:0 auto;
-      padding:10px;
+      padding:10px 10px 24px;
     }
+
+    /* Header & 2-color logo */
     header.topbar{
       display:flex;
       align-items:center;
@@ -38,79 +40,103 @@
       border:1px solid var(--line);
       border-radius:var(--radius);
       margin-bottom:10px;
+      box-shadow:0 4px 14px rgba(10,42,110,.05);
     }
-    .brand{display:flex;align-items:baseline;gap:8px;font-weight:900;font-size:19px;color:var(--navy)}
-    .brand span{font-size:11px;font-weight:600;color:var(--muted)}
-    .badge{
-      font-size:10px;font-weight:800;padding:4px 8px;border-radius:999px;
-      background:#fff7ed;color:var(--orange);border:1px solid #fed7aa;
+    .logo-wrap{display:flex;align-items:center;gap:9px}
+    .logo-mark{
+      width:34px;height:34px;border-radius:10px;
+      background:linear-gradient(135deg,var(--navy),#1644a8);
+      display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;
+      box-shadow:inset 0 -2px 0 rgba(245,106,0,.85);
     }
+    .wordmark{font-size:21px;font-weight:950;letter-spacing:-.5px;line-height:1}
+    .wordmark .po{color:var(--navy)}
+    .wordmark .goo{color:var(--orange)}
+    .tagline{font-size:10px;font-weight:600;color:var(--muted);margin-top:2px}
+    .pill{
+      font-size:10px;font-weight:800;letter-spacing:.4px;
+      padding:5px 9px;border-radius:999px;
+      background:#fff4ec;color:var(--orange-dark);border:1px solid #ffd5b8;
+    }
+
+    /* Hero */
     .hero{
       position:relative;overflow:hidden;border-radius:var(--radius);
-      background:var(--navy);color:#fff;min-height:92px;display:flex;align-items:flex-end;
-      margin-bottom:10px;
+      background:var(--navy);color:#fff;min-height:96px;display:flex;align-items:flex-end;
+      margin-bottom:10px;border:1px solid var(--line);
     }
-    .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
+    .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}
     .hero-content{
       position:relative;z-index:1;padding:12px 14px;width:100%;
-      background:linear-gradient(to top,rgba(10,42,110,.92),rgba(10,42,110,.25));
+      background:linear-gradient(90deg,rgba(10,42,110,.92) 0%,rgba(10,42,110,.55) 100%);
     }
-    .hero h1{margin:0;font-size:16px}
+    .hero h1{margin:0;font-size:16px;font-weight:800}
     .hero p{margin:2px 0 0;font-size:12px;color:#e2e8f0}
 
+    /* Cards & inputs */
     .card{
       background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-      padding:12px;margin-bottom:10px;
+      padding:12px;margin-bottom:10px;box-shadow:0 4px 14px rgba(15,23,42,.04);
     }
-    .card h2,.card h3{margin:0 0 8px;font-size:14px;color:var(--navy)}
+    .card h2,.card h3{margin:0 0 8px;font-size:13px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.4px}
     .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .field{position:relative;margin-bottom:8px}
     label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
-    input,textarea{
-      width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;
-      font-size:13px;color:var(--ink);background:#fff;outline:none;
+    input{
+      width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:11px;
+      font-size:13px;color:var(--ink);background:#f8fafc;outline:none;transition:.15s;
     }
-    input:focus,textarea:focus{border-color:var(--brand)}
+    input:focus{background:#fff;border-color:var(--navy);box-shadow:0 0 0 3px rgba(10,42,110,.1)}
 
     .suggestions{
       position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;
-      border:1px solid var(--line);border-radius:10px;margin-top:2px;
-      box-shadow:0 8px 20px rgba(15,23,42,.12);display:none;max-height:170px;overflow:auto;
+      border:1px solid var(--line);border-radius:11px;margin-top:3px;
+      box-shadow:0 12px 24px rgba(15,23,42,.14);display:none;max-height:170px;overflow:auto;
     }
     .suggestions.open{display:block}
     .suggestions div{padding:8px 10px;font-size:12px;cursor:pointer;border-bottom:1px solid #f1f5f9}
     .suggestions div:last-child{border-bottom:none}
-    .suggestions div:hover{background:#f0f9ff}
+    .suggestions div:hover{background:#fff4ec}
 
-    /* Compact 3-column vehicles even on small phones */
-    .vehicles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:4px 0 10px}
+    /* 3-column vehicle strip */
+    .vehicles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
     .veh{
-      border:1.5px solid var(--line);border-radius:12px;padding:8px 5px;
-      text-align:center;cursor:pointer;background:#fff;transition:.12s ease;
+      border:1.5px solid var(--line);border-radius:13px;padding:6px;
+      text-align:center;cursor:pointer;background:#fff;transition:.15s ease;
     }
-    .veh.active{border-color:var(--orange);background:#fff7ed}
-    .veh svg{width:46px;height:34px;display:block;margin:0 auto 4px}
-    .veh-name{font-weight:800;font-size:12px}
-    .veh-rate{font-size:10px;color:var(--muted)}
+    .veh.active{
+      border-color:var(--orange);
+      background:linear-gradient(180deg,#fffaf5 0%,#fff2e6 100%);
+      box-shadow:0 4px 12px rgba(245,106,0,.14);
+    }
+    .veh-photo{
+      width:100%;height:58px;border-radius:9px;overflow:hidden;
+      background:#f1f5f9;display:flex;align-items:center;justify-content:center;margin-bottom:5px;
+    }
+    .veh-photo img{width:100%;height:100%;object-fit:cover;display:block}
+    .veh-name{font-weight:800;font-size:12px;color:var(--navy)}
+    .veh-rate{font-size:10px;color:var(--muted);font-weight:600}
 
+    /* Estimate & CTA */
     .estimate{
       display:flex;justify-content:space-between;align-items:center;gap:8px;
       padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid var(--line);
       margin-bottom:9px;
     }
-    .estimate .price{font-size:20px;font-weight:900;color:var(--navy)}
-    .estimate .meta{font-size:11px;font-weight:600}
+    .estimate .price{font-size:21px;font-weight:900;color:var(--navy)}
+    .estimate .meta{font-size:12px;font-weight:700;color:var(--ink)}
     .estimate .sub{font-size:10px;color:var(--muted)}
 
     .btn{
-      width:100%;padding:11px 14px;border:none;border-radius:11px;font-size:14px;
+      width:100%;padding:12px 14px;border:none;border-radius:12px;font-size:14px;
       font-weight:800;cursor:pointer;background:var(--orange);color:#fff;
+      box-shadow:0 6px 16px rgba(245,106,0,.25);
     }
-    .btn.secondary{background:var(--navy)}
+    .btn:hover{background:var(--orange-dark)}
+    .btn.secondary{background:var(--navy);box-shadow:none}
 
-    .acc-head{
-      display:flex;justify-content:space-between;align-items:center;cursor:pointer;
-    }
+    /* Collapsible account */
+    .acc-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
     .acc-body{display:none;margin-top:10px}
     .acc-body.open{display:block}
     .tabs{display:flex;gap:6px;margin-bottom:8px}
@@ -119,7 +145,7 @@
       background:#f8fafc;font-weight:700;font-size:12px;cursor:pointer;
     }
     .tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
-    .notice{margin-top:8px;padding:8px 10px;border-radius:9px;font-size:12px;display:none}
+    .notice{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:12px;display:none}
     .notice.ok{display:block;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
     .notice.warn{display:block;background:#fffbeb;color:#92400e;border:1px solid #fde68a}
   </style>
@@ -127,15 +153,21 @@
 <body>
   <div class="wrap">
     <header class="topbar">
-      <div class="brand">POGOO <span>Book • Ride • Deliver</span></div>
-      <span class="badge">PILOT</span>
+      <div class="logo-wrap">
+        <div class="logo-mark">P</div>
+        <div>
+          <div class="wordmark"><span class="po">PO</span><span class="goo">GOO</span></div>
+          <div class="tagline">Book • Ride • Deliver</div>
+        </div>
+      </div>
+      <span class="pill">LIVE PILOT</span>
     </header>
 
     <section class="hero">
       <img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=900&q=60" alt="Kerala road" />
       <div class="hero-content">
-        <h1>Local Rides & Parcel Delivery</h1>
-        <p>Bike, 3 Wheeler & Tata Ace instant fare estimate</p>
+        <h1>Local Rides & Parcel Dispatch</h1>
+        <p>Bike, 3 Wheeler & Mini Truck estimates</p>
       </div>
     </section>
 
@@ -168,33 +200,37 @@
       <label>Select Vehicle</label>
       <div class="vehicles" id="vehicleList">
         <div class="veh active" data-vehicle="bike" data-base="25" data-perkm="7">
-          <svg viewBox="0 0 64 44" fill="none">
-            <circle cx="15" cy="33" r="8" stroke="#0a2a6e" stroke-width="3"/>
-            <circle cx="50" cy="33" r="8" stroke="#0a2a6e" stroke-width="3"/>
-            <path d="M15 33h14l9-14h11M29 33l-5-14h14l6 14M44 12h7l3 7" stroke="#f56a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <div class="veh-photo">
+            <img
+              src="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=400&q=65"
+              alt="Delivery Bike"
+              onerror="this.replaceWith(fallbackSvg('bike'))"
+            />
+          </div>
           <div class="veh-name">Bike</div>
           <div class="veh-rate">₹25 + ₹7/km</div>
         </div>
 
         <div class="veh" data-vehicle="auto" data-base="45" data-perkm="14">
-          <svg viewBox="0 0 64 44" fill="none">
-            <path d="M12 31V18c0-6 5-10 13-10h14c6 0 11 4 13 10l2 13H12z" fill="#fef3c7" stroke="#f56a00" stroke-width="2.5"/>
-            <path d="M22 14h20v8H22z" fill="#0a2a6e" opacity=".85"/>
-            <circle cx="20" cy="34" r="5.5" fill="#0f172a"/>
-            <circle cx="46" cy="34" r="5.5" fill="#0f172a"/>
-          </svg>
+          <div class="veh-photo">
+            <img
+              src="https://images.unsplash.com/photo-1626668893632-6f3a4466d22f?auto=format&fit=crop&w=400&q=65"
+              alt="3 Wheeler Auto"
+              onerror="this.replaceWith(fallbackSvg('auto'))"
+            />
+          </div>
           <div class="veh-name">3 Wheeler</div>
           <div class="veh-rate">₹45 + ₹14/km</div>
         </div>
 
         <div class="veh" data-vehicle="ace" data-base="180" data-perkm="28">
-          <svg viewBox="0 0 64 44" fill="none">
-            <rect x="7" y="12" width="31" height="20" rx="3" fill="#e0f2fe" stroke="#0a2a6e" stroke-width="2.5"/>
-            <path d="M38 18h11l7 8v6H38V18z" fill="#ffedd5" stroke="#f56a00" stroke-width="2.5"/>
-            <circle cx="19" cy="34" r="5.5" fill="#0f172a"/>
-            <circle cx="47" cy="34" r="5.5" fill="#0f172a"/>
-          </svg>
+          <div class="veh-photo">
+            <img
+              src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=400&q=65"
+              alt="Tata Ace Mini Truck"
+              onerror="this.replaceWith(fallbackSvg('ace'))"
+            />
+          </div>
           <div class="veh-name">Tata Ace</div>
           <div class="veh-rate">₹180 + ₹28/km</div>
         </div>
@@ -208,7 +244,7 @@
       <div class="estimate">
         <div>
           <div class="meta" id="estimateMeta">6.0 km • Bike</div>
-          <div class="sub">Pilot fare estimate</div>
+          <div class="sub">Pilot fare estimate (tolls extra)</div>
         </div>
         <div class="price" id="estimatePrice">₹67</div>
       </div>
@@ -219,8 +255,8 @@
 
     <section class="card" id="accountBox">
       <div class="acc-head" id="accToggle">
-        <h3 style="margin:0">Account <span id="sessionStatus" style="font-weight:500;color:var(--muted);font-size:11px">(Guest)</span></h3>
-        <span style="font-size:12px;font-weight:700;color:var(--brand)" id="accToggleLabel">Open</span>
+        <h3 style="margin:0">Account <span id="sessionStatus" style="font-weight:500;color:var(--muted);text-transform:none">(Guest)</span></h3>
+        <span style="font-size:12px;font-weight:800;color:var(--orange)" id="accToggleLabel">Open</span>
       </div>
 
       <div class="acc-body" id="accBody">
@@ -257,6 +293,21 @@
   </div>
 
   <script>
+    function fallbackSvg(type) {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 64 40");
+      svg.setAttribute("width", "54");
+      svg.setAttribute("height", "34");
+      const paths = {
+        bike: '<circle cx="15" cy="30" r="7" fill="none" stroke="#0a2a6e" stroke-width="3"/><circle cx="49" cy="30" r="7" fill="none" stroke="#0a2a6e" stroke-width="3"/><path d="M15 30h14l9-12h11M29 30l-5-12h14l6 12" fill="none" stroke="#f56a00" stroke-width="3"/>',
+        auto: '<path d="M11 29V18c0-6 5-10 13-10h13c6 0 11 4 13 10l3 11H11z" fill="#f56a00"/><rect x="21" y="13" width="19" height="8" rx="2" fill="#0a2a6e"/><circle cx="20" cy="32" r="5" fill="#0f172a"/><circle cx="46" cy="32" r="5" fill="#0f172a"/>',
+        ace: '<rect x="6" y="11" width="32" height="19" rx="3" fill="#0a2a6e"/><path d="M38 17h12l7 8v5H38V17z" fill="#f56a00"/><circle cx="18" cy="32" r="5" fill="#0f172a"/><circle cx="48" cy="32" r="5" fill="#0f172a"/>'
+      };
+      svg.innerHTML = paths[type] || paths.bike;
+      return svg;
+    }
+
     (function () {
       const PLACES = [
         { name: "Kozhikode Beach", lat: 11.2588, lon: 75.7664 },
@@ -345,7 +396,7 @@
         const pickup = pickupInput.value.trim(), drop = dropInput.value.trim();
         if (!pickup || !drop) {
           bookingNotice.className = "notice warn";
-          bookingNotice.textContent = "Pickup, Drop ലൊക്കേഷനുകൾ നൽകുക.";
+          bookingNotice.textContent = "Enter both Pickup and Drop locations.";
           return;
         }
         const { km, fare } = updateEstimate();
@@ -391,7 +442,7 @@
         const password = document.getElementById("accPassword").value;
         if (!email || password.length < 6) {
           accountNotice.className = "notice warn";
-          accountNotice.textContent = "സാധുവായ ഇമെയിലും 6+ അക്ഷര പാസ്‌വേഡും നൽകുക.";
+          accountNotice.textContent = "Enter a valid email and a 6+ character password.";
           return;
         }
         const users = JSON.parse(localStorage.getItem("pogoo_users") || "{}");
@@ -401,26 +452,8 @@
           localStorage.setItem("pogoo_session", email);
           sessionStatus.textContent = `(${users[email].name})`;
           accountNotice.className = "notice ok";
-          accountNotice.textContent = "അക്കൗണ്ട് സൃഷ്ടിച്ചു.";
+          accountNotice.textContent = "Account created.";
         } else {
           const user = users[email];
           if (!user || user.password !== password) {
-            accountNotice.className = "notice warn";
-            accountNotice.textContent = "ഇമെയിലോ പാസ്‌വേഡോ ശരിയല്ല.";
-            return;
-          }
-          localStorage.setItem("pogoo_session", email);
-          sessionStatus.textContent = `(${user.name})`;
-          accountNotice.className = "notice ok";
-          accountNotice.textContent = "സൈൻ ഇൻ വിജയകരമായി.";
-        }
-      });
-
-      const activeEmail = localStorage.getItem("pogoo_session");
-      const users = JSON.parse(localStorage.getItem("pogoo_users") || "{}");
-      if (activeEmail && users[activeEmail]) sessionStatus.textContent = `(${users[activeEmail].name})`;
-      updateEstimate();
-    })();
-  </script>
-</body>
-</html>
+            accountNotice.cl
