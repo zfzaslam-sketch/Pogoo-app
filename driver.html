@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POGOO Driver</title>
+<meta name="theme-color" content="#0a2a6e">
+<style>
+:root{--navy:#0a2a6e;--orange:#f56a00;--orange-dk:#b84a00;--green:#0b9a5a;--muted:#5b6785;--bg:#f1f4fa;--line:#d8dfec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--navy)}
+.wrap{max-width:480px;margin:auto;min-height:100vh}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;border-bottom:4px solid var(--orange)}
+.word{font-size:26px;line-height:1;font-weight:900;font-style:italic}.po{color:var(--orange)}.goo{color:var(--green)}
+.tag{font-size:11px;font-weight:800;background:var(--navy);color:#fff;border-radius:20px;padding:3px 10px;margin-left:8px;font-style:normal;vertical-align:middle}
+.link{background:none;border:0;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;padding:6px}
+main{padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 6px #0a2a6e0f}
+h2{font-size:15px;margin:0 0 8px}
+.field{margin:10px 0 0}.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px}
+input[type=text],input[type=email],input[type=password],input[type=number]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--navy);background:#fff}
+.btn{width:100%;border:0;background:var(--navy);color:#fff;padding:13px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;margin-top:10px}
+.btn.go{background:var(--green)}.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:var(--muted);font-size:12.5px}
+.route{font-weight:800;font-size:16px}
+.badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:800;background:#fff1e3;color:var(--orange-dk)}
+.badge.on{background:#dff5ea;color:#066b3d}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--bg);border-radius:12px;padding:10px 4px}.stats b{display:block;font-size:17px}.stats span{font-size:11px;color:var(--muted)}
+.msg{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fff7ef;border:1px solid #ffd9b8;font-size:13px;display:none}
+.tel{color:var(--navy);font-weight:800}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px}.chk input{width:20px;height:20px}
+</style></head>
+<body><div class="wrap">
+<div class="top"><div class="word"><span class="po">PO</span><span class="goo">GOO</span><span class="tag">DRIVER</span></div><button class="link" id="out" hidden>Sign out</button></div>
+<main>
+<div class="msg" id="msg" role="status"></div>
+<div id="login" class="card" hidden>
+<h2>Driver sign in</h2>
+<div class="field"><label for="em">EMAIL</label><input id="em" type="email" autocomplete="email"></div>
+<div class="field"><label for="pw">PASSWORD</label><input id="pw" type="password" autocomplete="current-password"></div>
+<button class="btn" id="go">Sign in</button>
+<p class="muted">Driver accounts are created by POGOO. Ask the admin if you cannot sign in.</p>
+</div>
+<div id="app" hidden>
+<div class="card"><div class="row"><div><div class="route" id="veh"></div><div class="muted" id="vnum"></div></div><span class="badge" id="state">OFFLINE</span></div>
+<button class="btn" id="toggle">Go online</button></div>
+<div id="trip"></div>
+<div id="reqs"></div>
+<div class="card"><h2>This week</h2><div class="stats"><div><b id="s1">0</b><span>Trips</span></div><div><b id="s2">&#8377;0</b><span>Fare collected</span></div><div><b id="s3">&#8377;0</b><span>Commission due</span></div></div></div>
+</div>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script>
+const sb = window.supabase.createClient("https://iuchsuysmxcxanlxycvm.supabase.co", "sb_publishable_bYQcku5bX7Fk2XAEyNmUgQ_Tie1XzNu");
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me = null, drv = null, timer = null, busy = false;
+
+const AREAS = {"Palayam":[11.2510,75.7810],"Mananchira":[11.2588,75.7804],"Kozhikode Beach":[11.2600,75.7700],"Railway Station":[11.2437,75.7840],"Puthiyara":[11.2430,75.7870],"Kallai":[11.2370,75.7690],"Mavoor Road":[11.2550,75.8000],"Nadakkave":[11.2740,75.7790],"West Hill":[11.2820,75.7650],"Thondayad":[11.2870,75.8030],"Medical College":[11.2733,75.8350],"Chevayur":[11.2840,75.8120],"Nallalam":[11.2290,75.7960],"Pantheerankavu":[11.2200,75.8100],"Feroke":[11.1840,75.8430],"Ramanattukara":[11.1760,75.8620],"Kunnamangalam":[11.3050,75.8770],"Elathur":[11.3400,75.7480],"Koduvally":[11.3470,75.9200]};
+let RATES = {"Bike":{rate:18,min:40},"3 Wheeler":{rate:35,min:90},"Tata Ace":{rate:55,min:180}};
+function area(t) { t = String(t).toLowerCase(); return Object.keys(AREAS).find(k => t.includes(k.toLowerCase())); }
+function estimate(p, d, type) {
+  const a = area(p), b = area(d), r = RATES[type];
+  if (!a || !b || a === b || !r) return null;
+  const rad = x => x * Math.PI / 180, [la1, lo1] = AREAS[a], [la2, lo2] = AREAS[b];
+  const h = Math.sin(rad(la2 - la1) / 2) ** 2 + Math.cos(rad(la1)) * Math.cos(rad(la2)) * Math.sin(rad(lo2 - lo1) / 2) ** 2;
+  const km = 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.3, fare = Math.max(r.min, r.rate * km);
+  return {km, mid: Math.round(fare / 10) * 10, text: '\u20b9' + Math.round(fare * 0.9 / 10) * 10 + ' \u2013 \u20b9' + Math.round(fare * 1.1 / 10) * 10};
+}
+function say(t) { const m = $('msg'); m.textContent = t || ''; m.style.display = t ? 'block' : 'none'; }
+function show(which) { $('login').hidden = which !== 'login'; $('app').hidden = which !== 'app'; $('out').hidden = which === 'login'; }
+
+sb.auth.onAuthStateChange(() => setTimeout(init, 0));
+$('go').onclick = async () => {
+  say('');
+  const {error} = await sb.auth.signInWithPassword({email: $('em').value.trim(), password: $('pw').value});
+  if (error) say(error.message);
+};
+$('out').onclick = async () => { clearInterval(timer); await sb.auth.signOut(); };
+
+async function init() {
+  clearInterval(timer);
+  const {data: {session}} = await sb.auth.getSession();
+  me = session ? session.user : null;
+  if (!me) { show('login'); return; }
+  const {data, error} = await sb.from('drivers').select('*').eq('id', me.id).maybeSingle();
+  if (error) { say('Could not load your driver account: ' + error.message); show('login'); return; }
+  if (!data) { say('This account is not a driver account yet. Please contact POGOO.'); show('login'); $('out').hidden = false; return; }
+  if (data.status !== 'approved') { say('Your driver account is ' + data.status + '. You can start when POGOO approves it.'); show('login'); $('out').hidden = false; return; }
+  drv = data;
+  sb.from('settings').select('value').eq('key', 'rates').maybeSingle().then(r => { if (r.data && r.data.value && r.data.value['Bike']) RATES = r.data.value; });
+  show('app'); say('');
+  paintHeader();
+  refresh();
+  timer = setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+}
+function paintHeader() {
+  $('veh').textContent = drv.vehicle_type; $('vnum').textContent = drv.vehicle_number;
+  $('state').textContent = drv.is_online ? 'ONLINE' : 'OFFLINE'; $('state').className = 'badge' + (drv.is_online ? ' on' : '');
+  $('toggle').textContent = drv.is_online ? 'Go offline' : 'Go online'; $('toggle').className = 'btn' + (drv.is_online ? ' alt' : ' go');
+}
+$('toggle').onclick = async () => {
+  const {data, error} = await sb.rpc('set_driver_online', {p_online: !drv.is_online});
+  if (error || !data) { say(error ? error.message : 'Could not change status.'); return; }
+  drv.is_online = !drv.is_online; paintHeader(); refresh();
+};
+
+const NEXT = {accepted: ['at_pickup', 'Reached pickup'], at_pickup: ['picked_up', 'Goods picked up']};
+async function refresh() {
+  if (busy || !drv) return; busy = true;
+  try {
+    const {data: trips} = await sb.from('bookings').select('*').eq('driver_id', me.id).in('status', ['accepted', 'at_pickup', 'picked_up']).order('created_at', {ascending: false}).limit(1);
+    const trip = trips && trips[0];
+    await paintTrip(trip);
+    if (trip || !drv.is_online) { $('reqs').innerHTML = trip ? '' : '<div class="card"><p class="muted">Go online to receive booking requests.</p></div>'; }
+    else await paintRequests();
+    await paintStats();
+  } finally { busy = false; }
+}
+const tel = (n, p) => '<b>' + esc(n || '-') + '</b> ' + (p ? '<a class="tel" href="tel:' + esc(p) + '">' + esc(p) + '</a>' : '');
+async function paintTrip(t) {
+  const box = $('trip');
+  if (!t) { box.innerHTML = ''; return; }
+  const {data: c} = await sb.rpc('driver_trip_contact', {p_id: t.id});
+  const who = c && c[0] ? c[0] : {};
+  const e = estimate(t.pickup_text, t.drop_text, t.vehicle_type);
+  let action = '';
+  if (NEXT[t.status]) action = '<button class="btn go" data-act="step" data-id="' + esc(t.id) + '" data-to="' + NEXT[t.status][0] + '">' + NEXT[t.status][1] + '</button>';
+  else action = '<div class="field"><label for="fare">FINAL FARE (\u20b9) COLLECTED FROM CUSTOMER</label><input id="fare" type="number" inputmode="decimal" min="1" max="100000" value="' + (e ? e.mid : '') + '"></div>' +
+    '<label class="chk"><input type="checkbox" id="paid"> Payment received (cash or UPI)</label>' +
+    '<button class="btn go" data-act="done" data-id="' + esc(t.id) + '">Mark delivered</button>';
+  box.innerHTML = '<div class="card"><div class="row"><h2>Current trip</h2><span class="badge">' + esc(t.status.replace('_', ' ').toUpperCase()) + '</span></div>' +
+    '<div class="route">' + esc(t.pickup_text) + ' \u2192 ' + esc(t.drop_text) + '</div>' +
+    '<p class="muted">' + esc(t.vehicle_type) + (t.goods_note ? ' \u00b7 ' + esc(t.goods_note) : '') + (e ? ' \u00b7 Estimate ' + esc(e.text) : '') + '</p>' +
+    '<div style="margin:8px 0;line-height:1.8">Pickup contact: ' + tel(who.pickup_name, who.pickup_phone) + '<br>Drop contact: ' + tel(who.drop_name, who.drop_phone) + '<br><span class="muted">Booked by: ' + tel(who.customer_name, who.customer_phone) + '</span></div>' + action + '</div>';
+}
+async function paintRequests() {
+  const {data, error} = await sb.rpc('driver_open_requests');
+  if (error) { $('reqs').innerHTML = '<div class="card"><p class="muted">' + esc(error.message) + '</p></div>'; return; }
+  const list = data || [];
+  $('reqs').innerHTML = '<div class="card"><h2>New requests (' + list.length + ')</h2>' + (list.length ? '' : '<p class="muted">No requests right now. This page checks every 5 seconds.</p>') +
+    list.map(r => { const e = estimate(r.pickup_text, r.drop_text, r.vehicle_type);
+      return '<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="route">' + esc(r.pickup_text) + ' \u2192 ' + esc(r.drop_text) + '</div>' +
+        '<p class="muted">' + esc(r.vehicle_type) + (r.goods_note ? ' \u00b7 ' + esc(r.goods_note) : '') + (e ? ' \u00b7 ' + esc(e.text) + ' \u00b7 ~' + e.km.toFixed(1) + ' km' : '') + ' \u00b7 ' + Math.max(0, Math.round((Date.now() - new Date(r.created_at)) / 60000)) + ' min ago</p>' +
+        '<button class="btn go" data-act="accept" data-id="' + esc(r.id) + '">Accept</button></div>'; }).join('') + '</div>';
+}
+async function paintStats() {
+  const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const {data: b} = await sb.from('bookings').select('final_fare').eq('driver_id', me.id).eq('status', 'delivered').gte('delivered_at', d.toISOString());
+  const {data: l} = await sb.from('commission_ledger').select('commission_amount').eq('driver_id', me.id).eq('settled', false);
+  const sum = (a, k) => (a || []).reduce((s, x) => s + Number(x[k] || 0), 0);
+  $('s1').textContent = (b || []).length; $('s2').textContent = '\u20b9' + Math.round(sum(b, 'final_fare')); $('s3').textContent = '\u20b9' + Math.round(sum(l, 'commission_amount'));
+}
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-act]'); if (!el) return;
+  el.disabled = true; say('');
+  const id = el.dataset.id; let r;
+  if (el.dataset.act === 'accept') {
+    r = await sb.rpc('accept_booking', {p_id: id});
+    if (!r.error && !r.data) say('Sorry, another driver took this request.');
+  } else if (el.dataset.act === 'step') {
+    r = await sb.rpc('advance_booking', {p_id: id, p_status: el.dataset.to});
+  } else if (el.dataset.act === 'done') {
+    const fare = parseFloat($('fare').value);
+    if (!(fare > 0)) { say('Enter the final fare you collected.'); el.disabled = false; return; }
+    r = await sb.rpc('complete_booking', {p_id: id, p_final: fare, p_paid: $('paid').checked});
+    if (!r.error && r.data) say('Trip completed. Well done!');
+  }
+  if (r && r.error) say(r.error.message);
+  busy = false; await refresh();
+});
+init();
+</script></body></html>
