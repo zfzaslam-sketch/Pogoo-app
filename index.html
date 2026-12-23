@@ -332,4 +332,62 @@
         accountNotice.className = "notice";
 
         if (mode === "signup") {
-          const { data, error } = awa
+          const { data, error } = awa it sb.auth.signUp({
+            email, password,
+            options: { data: { full_name: fullName || "Customer", mobile } }
+          });
+          accSubmitBtn.disabled = false;
+          if (error) { accountNotice.className = "notice warn"; accountNotice.textContent = error.message; return; }
+          if (data.user) await sb.from("profiles").upsert({ id: data.user.id, full_name: fullName || "Customer", mobile });
+          if (data.session) { accountNotice.className = "notice ok"; accountNotice.textContent = "Account created & signed in."; await loadUserState(data.session.user); }
+          else { accountNotice.className = "notice ok"; accountNotice.textContent = "Verification email sent. Confirm and then Sign in."; }
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          accSubmitBtn.disabled = false;
+          if (error) { accountNotice.className = "notice warn"; accountNotice.textContent = error.message; return; }
+          accountNotice.className = "notice ok"; accountNotice.textContent = "Signed in.";
+          await loadUserState(data.session.user);
+        }
+      });
+
+      signOutBtn.addEventListener("click", async () => { await sb.auth.signOut(); await loadUserState(null); });
+
+      bookBtn.addEventListener("click", async () => {
+        const pickup = pickupInput.value.trim(), drop = dropInput.value.trim();
+        const senderName = document.getElementById("senderName").value.trim();
+        const senderPhone = document.getElementById("senderPhone").value.trim();
+        const receiverName = document.getElementById("receiverName").value.trim();
+        const receiverPhone = document.getElementById("receiverPhone").value.trim();
+        const notes = document.getElementById("goods").value.trim();
+
+        if (!pickup || !drop || !senderName || !senderPhone || !receiverName || !receiverPhone) {
+          bookingNotice.className = "notice warn"; bookingNotice.textContent = "Pickup, Drop, Sender, Receiver വിവരങ്ങൾ പൂർത്തിയാക്കുക."; return;
+        }
+        if (!currentUser) {
+          bookingNotice.className = "notice warn"; bookingNotice.textContent = "ബുക്കിംഗ് സേവ് ചെയ്യാൻ ആദ്യം Account-ൽ Sign in ചെയ്യുക."; accBody.classList.add("open"); return;
+        }
+
+        const { km, fare } = updateEstimate();
+        const refCode = "PG-" + Math.floor(100000 + Math.random() * 900000);
+        bookBtn.disabled = true;
+
+        const { error } = await sb.from("bookings").insert({
+          user_id: currentUser.id, ref_code: refCode, pickup, drop_loc: drop,
+          sender_name: senderName, sender_phone: senderPhone,
+          receiver_name: receiverName, receiver_phone: receiverPhone,
+          vehicle: selectedVehicle.name, distance_km: km, fare_inr: fare, notes
+        });
+
+        bookBtn.disabled = false;
+        if (error) { bookingNotice.className = "notice warn"; bookingNotice.textContent = error.message; return; }
+        bookingNotice.className = "notice ok"; bookingNotice.textContent = `Booked (${refCode}): ${pickup} → ${drop} • ${selectedVehicle.name} (₹${fare})`;
+        await loadUserState(currentUser);
+      });
+
+      sb.auth.getSession().then(({ data }) => loadUserState(data.session?.user || null));
+      sb.auth.onAuthStateChange((_event, session) => loadUserState(session?.user || null));
+      updateEstimate();
+    })();
+  </script>
+</body>
+</html>
