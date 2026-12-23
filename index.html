@@ -62,7 +62,7 @@
     /* Hero */
     .hero{
       position:relative;overflow:hidden;border-radius:var(--radius);
-      background:var(--navy);color:#fff;min-height:96px;display:flex;align-items:flex-end;
+      background:var(--navy);color:#fff;min-height:90px;display:flex;align-items:flex-end;
       margin-bottom:10px;border:1px solid var(--line);
     }
     .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}
@@ -101,7 +101,7 @@
     /* 3-column vehicle strip */
     .vehicles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
     .veh{
-      border:1.5px solid var(--line);border-radius:13px;padding:6px;
+      border:1.5px solid var(--line);border-radius:13px;padding:7px 5px;
       text-align:center;cursor:pointer;background:#fff;transition:.15s ease;
     }
     .veh.active{
@@ -110,10 +110,11 @@
       box-shadow:0 4px 12px rgba(245,106,0,.14);
     }
     .veh-photo{
-      width:100%;height:58px;border-radius:9px;overflow:hidden;
-      background:#f1f5f9;display:flex;align-items:center;justify-content:center;margin-bottom:5px;
+      width:100%;height:58px;border-radius:9px;
+      background:#f8fafc;display:flex;align-items:center;justify-content:center;
+      margin-bottom:5px;padding:3px;
     }
-    .veh-photo img{width:100%;height:100%;object-fit:cover;display:block}
+    .veh-photo svg{width:100%;height:100%;display:block}
     .veh-name{font-weight:800;font-size:12px;color:var(--navy)}
     .veh-rate{font-size:10px;color:var(--muted);font-weight:600}
 
@@ -167,7 +168,7 @@
       <img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=900&q=60" alt="Kerala road" />
       <div class="hero-content">
         <h1>Local Rides & Parcel Dispatch</h1>
-        <p>Bike, 3 Wheeler & Mini Truck estimates</p>
+        <p>Bike, 3 Wheeler & Tata Ace estimates</p>
       </div>
     </section>
 
@@ -188,48 +189,112 @@
 
       <div class="row">
         <div class="field">
-          <label for="sender">Sender & Phone</label>
-          <input id="sender" type="text" placeholder="Arjun • 98470..." />
+          <label for="senderName">Sender Name</label>
+          <input id="senderName" type="text" placeholder="Arjun" />
         </div>
         <div class="field">
-          <label for="receiver">Receiver & Phone</label>
-          <input id="receiver" type="text" placeholder="Meera • 94470..." />
+          <label for="senderPhone">Sender Number</label>
+          <input id="senderPhone" type="tel" placeholder="98470XXXXX" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="receiverName">Receiver Name</label>
+          <input id="receiverName" type="text" placeholder="Meera" />
+        </div>
+        <div class="field">
+          <label for="receiverPhone">Receiver Number</label>
+          <input id="receiverPhone" type="tel" placeholder="94470XXXXX" />
         </div>
       </div>
 
       <label>Select Vehicle</label>
       <div class="vehicles" id="vehicleList">
+        <!-- Two-wheeler with delivery box -->
         <div class="veh active" data-vehicle="bike" data-base="25" data-perkm="7">
           <div class="veh-photo">
-            <img
-              src="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=400&q=65"
-              alt="Delivery Bike"
-              onerror="this.replaceWith(fallbackSvg('bike'))"
-            />
+            <svg viewBox="0 0 110 70" xmlns="http://www.w3.org/2000/svg">
+              <!-- Ground shadow -->
+              <ellipse cx="55" cy="60" rx="42" ry="5" fill="#e2e8f0"/>
+              <!-- Delivery box -->
+              <rect x="14" y="16" width="26" height="22" rx="3" fill="#f56a00" stroke="#c2410c" stroke-width="1.5"/>
+              <path d="M14 23h26" stroke="#fed7aa" stroke-width="2"/>
+              <rect x="22" y="27" width="10" height="4" rx="1" fill="#fff"/>
+              <!-- Rack -->
+              <path d="M17 38h24" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+              <!-- Scooter body -->
+              <path d="M24 44l10-6h26l8-16h11l-4 18c-1 4-4 7-9 7H24z" fill="#0a2a6e"/>
+              <path d="M40 38h20v4H40z" fill="#1e293b"/>
+              <!-- Seat -->
+              <path d="M38 35h22c2 0 3 2 2 3H38c-1 0-1-3 0-3z" fill="#1e293b"/>
+              <!-- Handlebar & headlight -->
+              <path d="M74 20l-6-4" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="80" cy="24" r="3.5" fill="#fde047" stroke="#0a2a6e" stroke-width="1"/>
+              <!-- Front fork -->
+              <path d="M76 34l6 15" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Wheels -->
+              <circle cx="29" cy="50" r="9.5" fill="#1e293b"/>
+              <circle cx="29" cy="50" r="4.5" fill="#cbd5e1"/>
+              <circle cx="82" cy="50" r="9.5" fill="#1e293b"/>
+              <circle cx="82" cy="50" r="4.5" fill="#cbd5e1"/>
+            </svg>
           </div>
           <div class="veh-name">Bike</div>
           <div class="veh-rate">₹25 + ₹7/km</div>
         </div>
 
+        <!-- Indian Auto Rickshaw (3 Wheeler) -->
         <div class="veh" data-vehicle="auto" data-base="45" data-perkm="14">
           <div class="veh-photo">
-            <img
-              src="https://images.unsplash.com/photo-1626668893632-6f3a4466d22f?auto=format&fit=crop&w=400&q=65"
-              alt="3 Wheeler Auto"
-              onerror="this.replaceWith(fallbackSvg('auto'))"
-            />
+            <svg viewBox="0 0 110 70" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="55" cy="60" rx="41" ry="5" fill="#e2e8f0"/>
+              <!-- Canopy roof -->
+              <path d="M22 18c0-6 5-9 13-9h35c9 0 15 5 17 14l2 14H22V18z" fill="#facc15" stroke="#ca8a04" stroke-width="1.2"/>
+              <path d="M22 25h67v23H22z" fill="#15803d"/>
+              <!-- Roof trim -->
+              <path d="M22 18c0-5 5-8 13-8h35c8 0 14 4 16 11H22v-3z" fill="#1e293b"/>
+              <!-- Windshield & side openings -->
+              <path d="M62 21h18l3 10H62z" fill="#bae6fd" stroke="#0f172a" stroke-width="1.2"/>
+              <rect x="30" y="21" width="24" height="14" rx="2" fill="#e0f2fe" stroke="#0f172a" stroke-width="1.2"/>
+              <!-- Lower skirt -->
+              <rect x="20" y="42" width="68" height="7" rx="3" fill="#166534"/>
+              <!-- Headlight -->
+              <circle cx="88" cy="40" r="3" fill="#fef08a" stroke="#1e293b" stroke-width="1"/>
+              <!-- Wheels -->
+              <circle cx="32" cy="51" r="8.5" fill="#1e293b"/>
+              <circle cx="32" cy="51" r="4" fill="#cbd5e1"/>
+              <circle cx="79" cy="51" r="8.5" fill="#1e293b"/>
+              <circle cx="79" cy="51" r="4" fill="#cbd5e1"/>
+            </svg>
           </div>
           <div class="veh-name">3 Wheeler</div>
           <div class="veh-rate">₹45 + ₹14/km</div>
         </div>
 
+        <!-- Tata Ace Mini Truck -->
         <div class="veh" data-vehicle="ace" data-base="180" data-perkm="28">
           <div class="veh-photo">
-            <img
-              src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=400&q=65"
-              alt="Tata Ace Mini Truck"
-              onerror="this.replaceWith(fallbackSvg('ace'))"
-            />
+            <svg viewBox="0 0 110 70" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="55" cy="60" rx="44" ry="5" fill="#e2e8f0"/>
+              <!-- Cargo box -->
+              <rect x="12" y="22" width="52" height="27" rx="2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+              <path d="M12 31h52M12 40h52" stroke="#cbd5e1" stroke-width="1.2"/>
+              <!-- Cabin -->
+              <path d="M64 25h18c3 0 6 2 8 6l5 10v8H64V25z" fill="#ffffff" stroke="#0a2a6e" stroke-width="1.5"/>
+              <!-- Windshield -->
+              <path d="M68 29h12c2 0 4 1.5 5 4l3 6H68V29z" fill="#bae6fd" stroke="#0a2a6e" stroke-width="1.2"/>
+              <!-- Accent stripe & bumper -->
+              <rect x="64" y="42" width="31" height="4" fill="#f56a00"/>
+              <rect x="12" y="47" width="84" height="4" rx="1.5" fill="#1e293b"/>
+              <!-- Headlight -->
+              <rect x="91" y="41" width="4" height="4" rx="1" fill="#fde047"/>
+              <!-- Wheels -->
+              <circle cx="29" cy="51" r="8.5" fill="#1e293b"/>
+              <circle cx="29" cy="51" r="4" fill="#cbd5e1"/>
+              <circle cx="80" cy="51" r="8.5" fill="#1e293b"/>
+              <circle cx="80" cy="51" r="4" fill="#cbd5e1"/>
+            </svg>
           </div>
           <div class="veh-name">Tata Ace</div>
           <div class="veh-rate">₹180 + ₹28/km</div>
@@ -293,21 +358,6 @@
   </div>
 
   <script>
-    function fallbackSvg(type) {
-      const ns = "http://www.w3.org/2000/svg";
-      const svg = document.createElementNS(ns, "svg");
-      svg.setAttribute("viewBox", "0 0 64 40");
-      svg.setAttribute("width", "54");
-      svg.setAttribute("height", "34");
-      const paths = {
-        bike: '<circle cx="15" cy="30" r="7" fill="none" stroke="#0a2a6e" stroke-width="3"/><circle cx="49" cy="30" r="7" fill="none" stroke="#0a2a6e" stroke-width="3"/><path d="M15 30h14l9-12h11M29 30l-5-12h14l6 12" fill="none" stroke="#f56a00" stroke-width="3"/>',
-        auto: '<path d="M11 29V18c0-6 5-10 13-10h13c6 0 11 4 13 10l3 11H11z" fill="#f56a00"/><rect x="21" y="13" width="19" height="8" rx="2" fill="#0a2a6e"/><circle cx="20" cy="32" r="5" fill="#0f172a"/><circle cx="46" cy="32" r="5" fill="#0f172a"/>',
-        ace: '<rect x="6" y="11" width="32" height="19" rx="3" fill="#0a2a6e"/><path d="M38 17h12l7 8v5H38V17z" fill="#f56a00"/><circle cx="18" cy="32" r="5" fill="#0f172a"/><circle cx="48" cy="32" r="5" fill="#0f172a"/>'
-      };
-      svg.innerHTML = paths[type] || paths.bike;
-      return svg;
-    }
-
     (function () {
       const PLACES = [
         { name: "Kozhikode Beach", lat: 11.2588, lon: 75.7664 },
@@ -393,67 +443,9 @@
       });
 
       bookBtn.addEventListener("click", () => {
-        const pickup = pickupInput.value.trim(), drop = dropInput.value.trim();
-        if (!pickup || !drop) {
-          bookingNotice.className = "notice warn";
-          bookingNotice.textContent = "Enter both Pickup and Drop locations.";
-          return;
-        }
-        const { km, fare } = updateEstimate();
-        const ref = "PG-" + Math.floor(100000 + Math.random() * 900000);
-        bookingNotice.className = "notice ok";
-        bookingNotice.textContent = `Booked (${ref}): ${pickup} → ${drop} • ${selectedVehicle.name} (${km.toFixed(1)} km, ₹${fare})`;
-      });
-
-      const accToggle = document.getElementById("accToggle");
-      const accBody = document.getElementById("accBody");
-      const accToggleLabel = document.getElementById("accToggleLabel");
-      accToggle.addEventListener("click", () => {
-        const open = accBody.classList.toggle("open");
-        accToggleLabel.textContent = open ? "Hide" : "Open";
-      });
-
-      const tabSignup = document.getElementById("tabSignup");
-      const tabSignin = document.getElementById("tabSignin");
-      const signupExtra = document.getElementById("signupExtra");
-      const accSubmitBtn = document.getElementById("accSubmitBtn");
-      const accountForm = document.getElementById("accountForm");
-      const accountNotice = document.getElementById("accountNotice");
-      const sessionStatus = document.getElementById("sessionStatus");
-      let mode = "signup";
-
-      function setMode(next) {
-        mode = next;
-        const isSignup = mode === "signup";
-        tabSignup.classList.toggle("active", isSignup);
-        tabSignin.classList.toggle("active", !isSignup);
-        signupExtra.style.display = isSignup ? "grid" : "none";
-        accSubmitBtn.textContent = isSignup ? "Create Account" : "Sign In";
-        accountNotice.className = "notice";
-      }
-      tabSignup.addEventListener("click", () => setMode("signup"));
-      tabSignin.addEventListener("click", () => setMode("signin"));
-
-      accountForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const name = document.getElementById("accName").value.trim();
-        const mobile = document.getElementById("accMobile").value.trim();
-        const email = document.getElementById("accEmail").value.trim().toLowerCase();
-        const password = document.getElementById("accPassword").value;
-        if (!email || password.length < 6) {
-          accountNotice.className = "notice warn";
-          accountNotice.textContent = "Enter a valid email and a 6+ character password.";
-          return;
-        }
-        const users = JSON.parse(localStorage.getItem("pogoo_users") || "{}");
-        if (mode === "signup") {
-          users[email] = { name: name || "Pilot User", mobile, email, password };
-          localStorage.setItem("pogoo_users", JSON.stringify(users));
-          localStorage.setItem("pogoo_session", email);
-          sessionStatus.textContent = `(${users[email].name})`;
-          accountNotice.className = "notice ok";
-          accountNotice.textContent = "Account created.";
-        } else {
-          const user = users[email];
-          if (!user || user.password !== password) {
-            accountNotice.cl
+        const pickup = pickupInput.value.trim();
+        const drop = dropInput.value.trim();
+        const senderName = document.getElementById("senderName").value.trim();
+        const senderPhone = document.getElementById("senderPhone").value.trim();
+        const receiverName = document.getElementById("receiverName").value.trim();
+        const receiverPhone = document.getElementById("receiverPhone").value.trim
