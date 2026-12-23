@@ -123,7 +123,8 @@ const tel = (n, p) => '<b>' + esc(n || '-') + '</b> ' + (p ? '<a class="tel" hre
 async function paintTrip(t) {
   const box = $('trip');
   if (!t) { box.innerHTML = ''; return; }
-  const {data: c} = await sb.rpc('driver_trip_contact', {p_id: t.id});
+  const {data: c, error: ce} = await sb.rpc('driver_trip_contact', {p_id: t.id});
+  if (ce) say('Could not load contact details: ' + ce.message);
   const who = c && c[0] ? c[0] : {};
   const e = estimate(t.pickup_text, t.drop_text, t.vehicle_type);
   let action = '';
