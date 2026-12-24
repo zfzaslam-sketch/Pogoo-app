@@ -40,6 +40,9 @@ h1{font-size:19px;line-height:1.25;margin:2px 2px 12px}
 .st.done{background:#dff5ea;color:#066b3d}.st.off{background:#eceff5;color:var(--muted)}
 .bk .m{font-size:12.5px;color:var(--muted);margin-top:3px}.bk a{color:var(--navy);font-weight:800}
 .cx{margin-top:8px;border:2px solid var(--orange);background:#fff;color:var(--orange-dk);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer}
+.link{background:none;border:0;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;padding:4px}
+.stop{border:1px dashed var(--line);border-radius:12px;padding:10px;margin-top:10px}
+.addstop{width:100%;margin-top:10px;background:#fff;border:2px dashed var(--orange);color:var(--orange-dk);border-radius:10px;padding:10px;font:inherit;font-weight:800;cursor:pointer}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px}.chk input{width:18px;height:18px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#eaeef7;border-radius:11px;padding:3px;margin-top:10px}
 .seg button{border:0;background:transparent;padding:9px;border-radius:9px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
@@ -63,6 +66,7 @@ h1{font-size:19px;line-height:1.25;margin:2px 2px 12px}
 <div class="field"><label for="pickup">PICKUP</label><input id="pickup" list="areas" autocomplete="off" maxlength="200" placeholder="Pickup area or address"></div>
 <label class="chk"><input type="checkbox" id="iSend" checked> I am the sender (use my name and number)</label>
 <div class="row2" id="senderBox" style="display:none"><div class="field"><label for="sName">SENDER NAME</label><input id="sName" maxlength="80" placeholder="Name"></div><div class="field"><label for="sPhone">SENDER MOBILE</label><input id="sPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digits"></div></div>
+<div id="extraStops"></div><button type="button" class="addstop" id="addStop">+ Add another pickup</button>
 <div class="field"><label for="drop">DROP</label><input id="drop" list="areas" autocomplete="off" maxlength="200" placeholder="Destination"><datalist id="areas"></datalist></div>
 <div class="row2"><div class="field"><label for="rName">RECEIVER NAME</label><input id="rName" maxlength="80" placeholder="Who receives?"></div><div class="field"><label for="rPhone">RECEIVER MOBILE</label><input id="rPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digits"></div></div>
 <div class="vehicles" id="vehicles">
@@ -125,28 +129,57 @@ function matchArea(text) {
   const t = text.toLowerCase();
   return Object.keys(AREAS).find(k => t.includes(k.toLowerCase()));
 }
-function calcFare(pickup, drop, type) {
-  const a = matchArea(pickup), b = matchArea(drop), r = RATES[type];
-  if (!a || !b || a === b || !r) return null;
-  const rad = x => x * Math.PI / 180, [la1, lo1] = AREAS[a], [la2, lo2] = AREAS[b];
-  const h = Math.sin(rad(la2 - la1) / 2) ** 2 + Math.cos(rad(la1)) * Math.cos(rad(la2)) * Math.sin(rad(lo2 - lo1) / 2) ** 2;
-  const km = 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.3;
-  const fare = Math.max(r.min, r.rate * km);
+let EXTRA_FEE = 30;
+function stopData() {
+  return Array.from(document.querySelectorAll('#extraStops .stop')).map(g => ({
+    address: g.querySelector('.sa').value.trim(), name: g.querySelector('.sn').value.trim(), phone: g.querySelector('.sp').value.trim()}));
+}
+function calcFare(pickup, drop, type, extras) {
+  extras = extras || [];
+  const pts = [pickup].concat(extras, [drop]).map(matchArea), r = RATES[type];
+  if (pts.some(x => !x) || !r) return null;
+  const rad = x => x * Math.PI / 180;
+  let km = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [la1, lo1] = AREAS[pts[i]], [la2, lo2] = AREAS[pts[i + 1]];
+    const h = Math.sin(rad(la2 - la1) / 2) ** 2 + Math.cos(rad(la1)) * Math.cos(rad(la2)) * Math.sin(rad(lo2 - lo1) / 2) ** 2;
+    km += 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.3;
+  }
+  if (km === 0) return null;
+  const fare = Math.max(r.min, r.rate * km) + extras.length * EXTRA_FEE;
   return {km, text: '\u20b9' + (Math.round(fare * 0.9 / 10) * 10) + ' \u2013 \u20b9' + (Math.round(fare * 1.1 / 10) * 10)};
 }
 function updateEstimate() {
-  const e = calcFare($('pickup').value, $('drop').value, selected.type);
+  const ex = stopData().map(x => x.address);
+  const e = calcFare($('pickup').value, $('drop').value, selected.type, ex);
   $('estimate').textContent = e
-    ? 'Estimated fare: ' + e.text + ' (about ' + e.km.toFixed(1) + ' km). The driver confirms the final fare.'
+    ? 'Estimated fare: ' + e.text + ' (about ' + e.km.toFixed(1) + ' km' + (ex.length ? ', ' + ex.length + ' extra pickup' : '') + '). The driver confirms the final fare.'
     : 'Choose pickup and drop areas from the suggestions to see an estimated fare.';
 }
+function renumberStops() {
+  const gs = document.querySelectorAll('#extraStops .stop');
+  gs.forEach((g, i) => { g.querySelector('.stt').textContent = 'Pickup ' + (i + 2); });
+  $('addStop').style.display = gs.length >= 2 ? 'none' : 'block';
+  $('addStop').textContent = '+ Add another pickup (+\u20b9' + EXTRA_FEE + ' each)';
+  updateEstimate();
+}
+$('addStop').onclick = () => {
+  if (document.querySelectorAll('#extraStops .stop').length >= 2) return;
+  const g = document.createElement('div'); g.className = 'stop';
+  g.innerHTML = '<div class="bkrow"><b class="stt"></b><button type="button" class="link rm">Remove</button></div>' +
+    '<div class="field"><input class="sa" list="areas" autocomplete="off" maxlength="200" placeholder="Pickup area or address"></div>' +
+    '<div class="row2"><div class="field"><input class="sn" maxlength="80" placeholder="Sender name"></div><div class="field"><input class="sp" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile (10 digits)"></div></div>';
+  $('extraStops').appendChild(g); renumberStops();
+};
+$('extraStops').addEventListener('input', updateEstimate);
+$('extraStops').addEventListener('click', ev => { const b = ev.target.closest('.rm'); if (b) { b.closest('.stop').remove(); renumberStops(); } });
 async function loadRates() {
-  const {data} = await supabaseClient.from('settings').select('value').eq('key', 'rates').maybeSingle();
-  const v = data && data.value;
-  if (v && ['Bike', '3 Wheeler', 'Tata Ace'].every(k => v[k] && Number.isFinite(+v[k].rate) && Number.isFinite(+v[k].min))) {
-    RATES = v;
-    updateEstimate();
-  }
+  const {data} = await supabaseClient.from('settings').select('key,value').in('key', ['rates', 'extra_pickup_fee']);
+  (data || []).forEach(x => {
+    if (x.key === 'rates' && x.value && ['Bike', '3 Wheeler', 'Tata Ace'].every(k => x.value[k] && Number.isFinite(+x.value[k].rate) && Number.isFinite(+x.value[k].min))) RATES = x.value;
+    if (x.key === 'extra_pickup_fee' && Number.isFinite(+x.value)) EXTRA_FEE = +x.value;
+  });
+  renumberStops();
 }
 
 // ---- Your bookings: status, driver details, cancel ----
@@ -163,7 +196,7 @@ function stopBookings() {
 async function loadBookings() {
   if (!currentUser) return;
   const {data, error} = await supabaseClient.from('bookings')
-    .select('id,pickup_text,drop_text,vehicle_type,status,final_fare,created_at')
+    .select('id,pickup_text,drop_text,vehicle_type,status,final_fare,created_at,booking_stops(seq,address,picked_at)')
     .eq('customer_id', currentUser.id).order('created_at', {ascending: false}).limit(5);
   if (error) return;
   const rows = data || [];
@@ -177,11 +210,13 @@ async function loadBookings() {
       if (x) driver = '<div class="m">Driver: <b>' + esc(x.driver_name || '') + '</b> ' + (x.driver_phone ? '<a href="tel:' + esc(x.driver_phone) + '">' + esc(x.driver_phone) + '</a>' : '') +
         ' \u00b7 ' + esc(x.vehicle_number || '') + (x.upi_id ? ' \u00b7 UPI: ' + esc(x.upi_id) : '') + '</div>';
     }
+    const sp = (b.booking_stops || []).slice().sort((x, y) => x.seq - y.seq);
+    const stopsHtml = sp.length ? '<div class="m">Pickups: ' + sp.map(z => esc(z.address) + (z.picked_at ? ' \u2713' : '')).join(' \u2022 ') + '</div>' : '';
     const when = new Date(b.created_at).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
     const fare = b.status === 'delivered' && b.final_fare ? ' \u00b7 Fare \u20b9' + Math.round(b.final_fare) : '';
     const cancel = ['requested', 'accepted', 'at_pickup'].includes(b.status) ? '<button class="cx" data-cancel="' + esc(b.id) + '">Cancel booking</button>' : '';
     parts.push('<div class="bk"><div class="bkrow"><b>' + esc(b.pickup_text) + ' \u2192 ' + esc(b.drop_text) + '</b><span class="st ' + st[1] + '">' + st[0] + '</span></div>' +
-      '<div class="m">' + esc(b.vehicle_type) + ' \u00b7 ' + esc(when) + fare + '</div>' + driver + cancel + '</div>');
+      '<div class="m">' + esc(b.vehicle_type) + ' \u00b7 ' + esc(when) + fare + '</div>' + stopsHtml + driver + cancel + '</div>');
   }
   const html = parts.join('');
   $('myBookings').hidden = rows.length === 0;
@@ -280,29 +315,26 @@ $('quote').addEventListener('click', async () => {
       sName = $('sName').value.trim(); sPhone = $('sPhone').value.trim();
       if (sName.length < 2 || !/^\d{10}$/.test(sPhone)) throw new Error('Enter the sender name and a 10-digit mobile number.');
     }
+    const extras = stopData();
+    for (const x of extras) if (x.address.length < 2 || x.name.length < 2 || !/^\d{10}$/.test(x.phone)) throw new Error('Fill the address, name and 10-digit mobile for every extra pickup, or remove it.');
     const rName = $('rName').value.trim(), rPhone = $('rPhone').value.trim();
     if (rName.length < 2 || !/^\d{10}$/.test(rPhone)) throw new Error('Enter the receiver name and a 10-digit mobile number.');
     const {data:{user}} = await supabaseClient.auth.getUser();
     if (!user) throw new Error('Your session expired. Please sign in again.');
 
-    const {data, error} = await supabaseClient.from('bookings').insert({
-      customer_id: user.id,
-      pickup_text: pickup,
-      drop_text: drop,
-      vehicle_type: selected.type,
-      goods_note: goods || null,
-      pickup_contact_name: sName,
-      pickup_contact_phone: sPhone,
-      drop_contact_name: rName,
-      drop_contact_phone: rPhone
-    }).select('id').single();
+    const {data, error} = await supabaseClient.rpc('create_booking', {
+      p_pickup: pickup, p_drop: drop, p_vehicle: selected.type, p_goods: goods,
+      p_s_name: sName, p_s_phone: sPhone, p_r_name: rName, p_r_phone: rPhone,
+      p_stops: extras.map(x => ({address: x.address, name: x.name, phone: x.phone}))
+    });
 
     if (error) throw new Error('Booking could not be saved: ' + error.message);
-    const est = calcFare(pickup, drop, selected.type);
-    showMessage('Booking request saved', 'Booking reference: ' + data.id,
+    const est = calcFare(pickup, drop, selected.type, extras.map(x => x.address));
+    showMessage('Booking request saved', 'Booking reference: ' + data,
       est ? 'Estimated fare for about ' + est.km.toFixed(1) + ' km. The driver confirms the final fare. Driver matching and payment are not connected yet.'
           : 'Fare will be confirmed by the driver. Driver matching and payment are not connected yet.',
       est ? est.text : '');
+    $('extraStops').innerHTML = ''; renumberStops();
     loadBookings();
   } catch (err) {
     showMessage('Please check', err.message || 'Something went wrong.');
@@ -332,6 +364,6 @@ $('segIn').onclick = () => setMode('login');
 setMode('signup');
 $('pickup').addEventListener('input', updateEstimate);
 $('drop').addEventListener('input', updateEstimate);
-updateEstimate();
+renumberStops();
 refreshSession();
 </script></body></html>
