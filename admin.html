@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POGOO Admin</title>
+<meta name="theme-color" content="#0a2a6e">
+<style>
+:root{--navy:#0a2a6e;--orange:#f56a00;--orange-dk:#b84a00;--green:#0b9a5a;--muted:#5b6785;--bg:#f1f4fa;--line:#d8dfec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--navy)}
+.wrap{max-width:720px;margin:auto;min-height:100vh}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;border-bottom:4px solid var(--orange)}
+.word{font-size:26px;line-height:1;font-weight:900;font-style:italic}.po{color:var(--orange)}.goo{color:var(--green)}
+.tag{font-size:11px;font-weight:800;background:var(--navy);color:#fff;border-radius:20px;padding:3px 10px;margin-left:8px;font-style:normal;vertical-align:middle}
+.link{background:none;border:0;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;padding:6px}
+main{padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 6px #0a2a6e0f}
+h2{font-size:15px;margin:0 0 8px}h3{font-size:13px;margin:14px 0 0}
+.field{margin:8px 0 0}.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--navy);background:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:end}
+.btn{border:0;background:var(--navy);color:#fff;padding:11px 14px;border-radius:10px;font:inherit;font-weight:800;cursor:pointer;margin-top:10px}
+.btn.sm{padding:7px 12px;margin:0;font-size:13px}.btn.alt{background:#fff;color:var(--orange-dk);border:2px solid var(--orange)}.btn.go{background:var(--green)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:9px 0}.row:first-of-type{border-top:0}
+.m{font-size:12.5px;color:var(--muted)}
+.badge{display:inline-block;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:800;background:#fff1e3;color:var(--orange-dk);white-space:nowrap}
+.badge.ok{background:#dff5ea;color:#066b3d}.badge.off{background:#eceff5;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--bg);border-radius:12px;padding:10px 4px}.stats b{display:block;font-size:20px}.stats span{font-size:11px;color:var(--muted)}
+.msg{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fff7ef;border:1px solid #ffd9b8;font-size:13px;display:none}
+a{color:var(--navy);font-weight:700}
+</style></head>
+<body><div class="wrap">
+<div class="top"><div class="word"><span class="po">PO</span><span class="goo">GOO</span><span class="tag">ADMIN</span></div><button class="link" id="out" hidden>Sign out</button></div>
+<main>
+<div class="msg" id="msg" role="status"></div>
+<div id="login" class="card" hidden>
+<h2>Admin sign in</h2>
+<div class="field"><label for="em">EMAIL</label><input id="em" type="email" autocomplete="email"></div>
+<div class="field"><label for="pw">PASSWORD</label><input id="pw" type="password" autocomplete="current-password"></div>
+<button class="btn" id="go">Sign in</button>
+</div>
+<div id="app" hidden>
+<div class="card"><div class="stats"><div><b id="n1">0</b><span>Waiting</span></div><div><b id="n2">0</b><span>On trip</span></div><div><b id="n3">0</b><span>Delivered today</span></div></div></div>
+<div class="card"><h2>Latest bookings</h2><div id="bk"></div></div>
+<div class="card"><h2>Drivers</h2><div id="dr"></div>
+<h3>Add or update a driver</h3>
+<p class="m">The driver must first create an account on the POGOO page with the same email.</p>
+<div class="g2"><div class="field"><label for="ae">DRIVER EMAIL</label><input id="ae" type="email"></div>
+<div class="field"><label for="av">VEHICLE</label><select id="av"><option>Bike</option><option>3 Wheeler</option><option>Tata Ace</option></select></div></div>
+<div class="g2"><div class="field"><label for="an">VEHICLE NUMBER</label><input id="an" maxlength="20" placeholder="KL-11-AB-1234"></div>
+<div class="field"><label for="au">UPI ID (OPTIONAL)</label><input id="au" maxlength="60"></div></div>
+<button class="btn go" id="adddr">Save driver</button></div>
+<div class="card"><h2>Commission due from drivers</h2><div id="cm"></div></div>
+<div class="card"><h2>Rates and fees</h2>
+<div class="g3"><b class="m">Vehicle</b><b class="m">Rs per km</b><b class="m">Minimum fare</b></div>
+<div class="g3"><span>Bike</span><input id="r0" type="number" min="1"><input id="m0" type="number" min="1"></div>
+<div class="g3" style="margin-top:8px"><span>3 Wheeler</span><input id="r1" type="number" min="1"><input id="m1" type="number" min="1"></div>
+<div class="g3" style="margin-top:8px"><span>Tata Ace</span><input id="r2" type="number" min="1"><input id="m2" type="number" min="1"></div>
+<div class="g2"><div class="field"><label for="cp">COMMISSION (%)</label><input id="cp" type="number" min="0" max="50"></div>
+<div class="field"><label for="ef">EXTRA PICKUP FEE (Rs)</label><input id="ef" type="number" min="0" max="500"></div></div>
+<button class="btn" id="saverates">Save</button></div>
+</div>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script>
+const sb = window.supabase.createClient("https://iuchsuysmxcxanlxycvm.supabase.co", "sb_publishable_bYQcku5bX7Fk2XAEyNmUgQ_Tie1XzNu");
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VEH = ['Bike', '3 Wheeler', 'Tata Ace'];
+const LABEL = {requested:'Waiting', accepted:'Accepted', at_pickup:'At pickup', picked_up:'On the way', delivered:'Delivered', cancelled:'Cancelled', expired:'Expired'};
+let timer = null, DR = {};
+
+function say(t) { const m = $('msg'); m.textContent = t || ''; m.style.display = t ? 'block' : 'none'; }
+function show(w) { $('login').hidden = w !== 'login'; $('app').hidden = w !== 'app'; $('out').hidden = w === 'login'; }
+function arm(el, text) {
+  if (el.dataset.armed) return true;
+  el.dataset.armed = '1'; const old = el.textContent; el.textContent = text;
+  setTimeout(() => { if (el.isConnected) { delete el.dataset.armed; el.textContent = old; } }, 4000);
+  return false;
+}
+sb.auth.onAuthStateChange(() => setTimeout(init, 0));
+$('go').onclick = async () => {
+  say('');
+  const {error} = await sb.auth.signInWithPassword({email: $('em').value.trim(), password: $('pw').value});
+  if (error) say(error.message);
+};
+$('out').onclick = async () => { clearInterval(timer); await sb.auth.signOut(); };
+
+async function init() {
+  clearInterval(timer);
+  const {data: {session}} = await sb.auth.getSession();
+  if (!session) { show('login'); return; }
+  const {data: p} = await sb.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
+  if (!p || p.role !== 'admin') { say('This account is not an admin account.'); show('login'); $('out').hidden = false; return; }
+  say(''); show('app');
+  await loadSettings(); await load();
+  timer = setInterval(() => { if (!document.hidden && !document.querySelector('[data-armed]')) load(); }, 15000);
+}
+
+async function loadSettings() {
+  const {data} = await sb.from('settings').select('key,value').in('key', ['rates', 'commission_percent', 'extra_pickup_fee']);
+  const s = {}; (data || []).forEach(x => s[x.key] = x.value);
+  VEH.forEach((v, i) => { const r = s.rates && s.rates[v]; $('r' + i).value = r ? r.rate : ''; $('m' + i).value = r ? r.min : ''; });
+  $('cp').value = s.commission_percent != null ? s.commission_percent : ''; $('ef').value = s.extra_pickup_fee != null ? s.extra_pickup_fee : '';
+}
+
+async function load() {
+  const [d, b, l] = await Promise.all([
+    sb.from('drivers').select('id,vehicle_type,vehicle_number,upi_id,status,is_online,profiles(full_name,phone)').order('created_at'),
+    sb.from('bookings').select('id,pickup_text,drop_text,vehicle_type,status,final_fare,created_at,delivered_at,driver_id').order('created_at', {ascending: false}).limit(30),
+    sb.from('commission_ledger').select('driver_id,commission_amount').eq('settled', false)]);
+  if (d.error || b.error || l.error) { say((d.error || b.error || l.error).message); return; }
+  DR = {}; (d.data || []).forEach(x => DR[x.id] = x);
+  const name = id => { const x = DR[id]; return x ? ((x.profiles && x.profiles.full_name) || x.vehicle_number) : ''; };
+  const rows = b.data || [], today = new Date().toDateString();
+  $('n1').textContent = rows.filter(r => r.status === 'requested').length;
+  $('n2').textContent = rows.filter(r => ['accepted', 'at_pickup', 'picked_up'].includes(r.status)).length;
+  $('n3').textContent = rows.filter(r => r.status === 'delivered' && r.delivered_at && new Date(r.delivered_at).toDateString() === today).length;
+  $('bk').innerHTML = rows.length ? rows.map(r => '<div class="row"><div><b>' + esc(r.pickup_text) + ' \u2192 ' + esc(r.drop_text) + '</b><div class="m">' + esc(r.vehicle_type) + ' \u00b7 ' +
+    esc(new Date(r.created_at).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})) + (r.driver_id ? ' \u00b7 ' + esc(name(r.driver_id)) : '') +
+    (r.final_fare ? ' \u00b7 Rs ' + Math.round(r.final_fare) : '') + '</div></div><span class="badge' + (r.status === 'delivered' ? ' ok' : (r.status === 'cancelled' || r.status === 'expired' ? ' off' : '')) + '">' + esc(LABEL[r.status] || r.status) + '</span></div>').join('') : '<p class="m">No bookings yet.</p>';
+  const dl = d.data || [];
+  $('dr').innerHTML = dl.length ? dl.map(x => { const on = x.status === 'approved'; const p = x.profiles || {};
+    return '<div class="row"><div><b>' + esc(p.full_name || '(no name)') + '</b> ' + (p.phone ? '<a href="tel:' + esc(p.phone) + '">' + esc(p.phone) + '</a>' : '') +
+      '<div class="m">' + esc(x.vehicle_type) + ' \u00b7 ' + esc(x.vehicle_number) + (x.upi_id ? ' \u00b7 ' + esc(x.upi_id) : '') + '</div></div><div style="text-align:right"><span class="badge ' + (on ? (x.is_online ? 'ok' : '') : 'off') + '">' +
+      (on ? (x.is_online ? 'ONLINE' : 'OFFLINE') : esc(x.status.toUpperCase())) + '</span><br><button class="btn sm ' + (on ? 'alt' : 'go') + '" style="margin-top:6px" data-act="dstatus" data-id="' + esc(x.id) + '" data-to="' + (on ? 'paused' : 'approved') + '">' + (on ? 'Pause' : 'Approve') + '</button></div></div>'; }).join('') : '<p class="m">No drivers yet.</p>';
+  const due = {}; (l.data || []).forEach(x => due[x.driver_id] = (due[x.driver_id] || 0) + Number(x.commission_amount || 0));
+  const ids = Object.keys(due);
+  $('cm').innerHTML = ids.length ? ids.map(id => '<div class="row"><div><b>' + esc(name(id) || 'Driver') + '</b><div class="m">Unsettled commission</div></div><div style="text-align:right"><b>Rs ' + Math.round(due[id]) +
+    '</b><br><button class="btn sm go" style="margin-top:6px" data-act="settle" data-id="' + esc(id) + '">Mark received</button></div></div>').join('') : '<p class="m">Nothing due.</p>';
+}
+
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-act]'); if (!el) return;
+  const id = el.dataset.id; say('');
+  if (el.dataset.act === 'dstatus') {
+    const to = el.dataset.to;
+    const upd = to === 'paused' ? {status: 'paused', is_online: false} : {status: 'approved'};
+    const {error} = await sb.from('drivers').update(upd).eq('id', id);
+    if (error) say(error.message);
+  } else if (el.dataset.act === 'settle') {
+    if (!arm(el, 'Tap again to confirm')) return;
+    el.disabled = true;
+    const {error} = await sb.rpc('admin_settle_driver', {p_driver: id});
+    if (error) say(error.message);
+  }
+  load();
+});
+
+$('adddr').onclick = async () => {
+  say('');
+  const email = $('ae').value.trim(), num = $('an').value.trim();
+  if (!email || num.length < 4) { say('Enter the driver email and vehicle number.'); return; }
+  const {error} = await sb.rpc('admin_add_driver', {p_email: email, p_vehicle: $('av').value, p_number: num, p_upi: $('au').value.trim()});
+  if (error) { say(error.message); return; }
+  say('Driver saved and approved.'); $('ae').value = ''; $('an').value = ''; $('au').value = ''; load();
+};
+
+$('saverates').onclick = async () => {
+  say('');
+  const rates = {};
+  for (let i = 0; i < 3; i++) {
+    const r = +$('r' + i).value, m = +$('m' + i).value;
+    if (!(r > 0 && m > 0)) { say('Enter a rate and a minimum fare for every vehicle.'); return; }
+    rates[VEH[i]] = {rate: r, min: m};
+  }
+  const cp = +$('cp').value, ef = +$('ef').value;
+  if (!($('cp').value !== '' && cp >= 0 && cp <= 50) || !($('ef').value !== '' && ef >= 0 && ef <= 500)) { say('Commission must be 0 to 50 and the extra pickup fee 0 to 500.'); return; }
+  const {error} = await sb.from('settings').upsert([{key: 'rates', value: rates}, {key: 'commission_percent', value: cp}, {key: 'extra_pickup_fee', value: ef}]);
+  say(error ? error.message : 'Saved. New estimates and commissions use these values.');
+};
+init();
+</script></body></html>
