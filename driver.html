@@ -30,6 +30,9 @@ input[type=text],input[type=email],input[type=password],input[type=number]{width
 .stats div{background:var(--bg);border-radius:12px;padding:10px 4px}.stats b{display:block;font-size:17px}.stats span{font-size:11px;color:var(--muted)}
 .msg{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fff7ef;border:1px solid #ffd9b8;font-size:13px;display:none}
 .tel{color:var(--navy);font-weight:800}
+.trip{border-top:1px solid var(--line);padding:9px 0}.trip:first-of-type{border-top:0}
+.trip summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
+.trip summary::-webkit-details-marker{display:none}.tr{font-weight:800;white-space:nowrap}
 .chk{display:flex;gap:10px;align-items:center;margin-top:12px}.chk input{width:20px;height:20px}
 </style></head>
 <body><div class="wrap">
@@ -49,6 +52,7 @@ input[type=text],input[type=email],input[type=password],input[type=number]{width
 <div id="trip"></div>
 <div id="reqs"></div>
 <div class="card"><h2>This week</h2><div class="stats"><div><b id="s1">0</b><span>Trips</span></div><div><b id="s2">&#8377;0</b><span>Fare collected</span></div><div><b id="s3">&#8377;0</b><span>Commission due</span></div></div></div>
+<div id="hist"></div>
 </div>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
@@ -56,7 +60,7 @@ input[type=text],input[type=email],input[type=password],input[type=number]{width
 const sb = window.supabase.createClient("https://iuchsuysmxcxanlxycvm.supabase.co", "sb_publishable_bYQcku5bX7Fk2XAEyNmUgQ_Tie1XzNu");
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let me = null, drv = null, timer = null, busy = false;
+let me = null, drv = null, timer = null, busy = false, histAt = 0;
 
 const AREAS = {"Palayam":[11.2510,75.7810],"Mananchira":[11.2588,75.7804],"Kozhikode Beach":[11.2600,75.7700],"Railway Station":[11.2437,75.7840],"Puthiyara":[11.2430,75.7870],"Kallai":[11.2370,75.7690],"Mavoor Road":[11.2550,75.8000],"Nadakkave":[11.2740,75.7790],"West Hill":[11.2820,75.7650],"Thondayad":[11.2870,75.8030],"Medical College":[11.2733,75.8350],"Chevayur":[11.2840,75.8120],"Nallalam":[11.2290,75.7960],"Pantheerankavu":[11.2200,75.8100],"Feroke":[11.1840,75.8430],"Ramanattukara":[11.1760,75.8620],"Kunnamangalam":[11.3050,75.8770],"Elathur":[11.3400,75.7480],"Koduvally":[11.3470,75.9200]};
 let RATES = {"Bike":{rate:18,min:40},"3 Wheeler":{rate:35,min:90},"Tata Ace":{rate:55,min:180}};
@@ -124,6 +128,7 @@ async function refresh() {
     if (trip || !drv.is_online) { $('reqs').innerHTML = trip ? '' : '<div class="card"><p class="muted">Go online to receive booking requests.</p></div>'; }
     else await paintRequests();
     await paintStats();
+    if (Date.now() - histAt > 30000) { histAt = Date.now(); await paintHistory(); }
   } finally { busy = false; }
 }
 const tel = (n, p) => '<b>' + esc(n || '-') + '</b> ' + (p ? '<a class="tel" href="tel:' + esc(p) + '">' + esc(p) + '</a>' : '');
@@ -148,7 +153,7 @@ async function paintTrip(t) {
     '<button class="btn go" data-act="done" data-id="' + esc(t.id) + '">Mark delivered</button>';
   box.innerHTML = '<div class="card"><div class="row"><h2>Current trip</h2><span class="badge">' + esc(t.status.replace('_', ' ').toUpperCase()) + '</span></div>' +
     '<div class="route">' + esc(t.pickup_text) + ' \u2192 ' + esc(t.drop_text) + '</div>' +
-    '<p class="muted">' + esc(t.vehicle_type) + (t.goods_note ? ' \u00b7 ' + esc(t.goods_note) : '') + (e ? ' \u00b7 Estimate ' + esc(e.text) : '') + '</p>' +
+    '<p class="muted">' + esc(t.vehicle_type) + (t.goods_note ? ' \u00b7 ' + esc(t.goods_note) : '') + (t.weight_kg ? ' \u00b7 ' + t.weight_kg + ' kg' : '') + (t.length_cm ? ' \u00b7 ' + Math.round(t.length_cm) + '\u00d7' + Math.round(t.width_cm) + '\u00d7' + Math.round(t.height_cm) + ' cm' : '') + (e ? ' \u00b7 Estimate ' + esc(e.text) : '') + '</p>' +
     stopsHtml + '<div style="margin:8px 0;line-height:1.8">' + pickupLine + 'Drop contact: ' + tel(who.drop_name, who.drop_phone) + '<br><span class="muted">Booked by: ' + tel(who.customer_name, who.customer_phone) + '</span></div>' + action + '</div>';
 }
 async function paintRequests() {
@@ -158,7 +163,7 @@ async function paintRequests() {
   $('reqs').innerHTML = '<div class="card"><h2>New requests (' + list.length + ')</h2>' + (list.length ? '' : '<p class="muted">No requests right now. This page checks every 5 seconds.</p>') +
     list.map(r => { const e = estimate(r.pickup_text, r.drop_text, r.vehicle_type, r.extra_stops || []);
       return '<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="route">' + esc(r.pickup_text) + ' \u2192 ' + esc(r.drop_text) + '</div>' +
-        '<p class="muted">' + esc(r.vehicle_type) + (r.goods_note ? ' \u00b7 ' + esc(r.goods_note) : '') + (r.extra_stops && r.extra_stops.length ? ' \u00b7 +' + r.extra_stops.length + ' extra pickup' : '') + (e ? ' \u00b7 ' + esc(e.text) + ' \u00b7 ~' + e.km.toFixed(1) + ' km' : '') + ' \u00b7 ' + Math.max(0, Math.round((Date.now() - new Date(r.created_at)) / 60000)) + ' min ago</p>' +
+        '<p class="muted">' + esc(r.vehicle_type) + (r.goods_note ? ' \u00b7 ' + esc(r.goods_note) : '') + (r.weight_kg ? ' \u00b7 ' + r.weight_kg + ' kg' : '') + (r.size_cm ? ' \u00b7 ' + esc(r.size_cm) + ' cm' : '') + (r.extra_stops && r.extra_stops.length ? ' \u00b7 +' + r.extra_stops.length + ' extra pickup' : '') + (e ? ' \u00b7 ' + esc(e.text) + ' \u00b7 ~' + e.km.toFixed(1) + ' km' : '') + ' \u00b7 ' + Math.max(0, Math.round((Date.now() - new Date(r.created_at)) / 60000)) + ' min ago</p>' +
         '<button class="btn go" data-act="accept" data-id="' + esc(r.id) + '">Accept</button></div>'; }).join('') + '</div>';
 }
 async function paintStats() {
@@ -167,6 +172,25 @@ async function paintStats() {
   const {data: l} = await sb.from('commission_ledger').select('commission_amount').eq('driver_id', me.id).eq('settled', false);
   const sum = (a, k) => (a || []).reduce((s, x) => s + Number(x[k] || 0), 0);
   $('s1').textContent = (b || []).length; $('s2').textContent = '\u20b9' + Math.round(sum(b, 'final_fare')); $('s3').textContent = '\u20b9' + Math.round(sum(l, 'commission_amount'));
+}
+async function paintHistory() {
+  const {data, error} = await sb.from('bookings').select('id,pickup_text,drop_text,vehicle_type,goods_note,status,final_fare,payment_received,created_at,accepted_at,delivered_at,pickup_contact_name,drop_contact_name,cancelled_by,weight_kg,length_cm,width_cm,height_cm,booking_stops(seq,address)')
+    .eq('driver_id', me.id).in('status', ['delivered', 'cancelled']).order('created_at', {ascending: false}).limit(30);
+  if (error) { $('hist').innerHTML = '<div class="card"><p class="muted">' + esc(error.message) + '</p></div>'; return; }
+  const rows = data || [], ids = rows.map(r => r.id);
+  const l = ids.length ? (await sb.from('commission_ledger').select('booking_id,commission_amount').in('booking_id', ids)).data : [];
+  const comm = {}; (l || []).forEach(x => comm[x.booking_id] = x.commission_amount);
+  const fmt = t => t ? new Date(t).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '-';
+  $('hist').innerHTML = '<div class="card"><h2>My trips</h2>' + (rows.length ? rows.map(r => {
+    const sp = (r.booking_stops || []).slice().sort((a, b) => a.seq - b.seq), done = r.status === 'delivered';
+    return '<details class="trip"><summary><span><b>' + esc(r.pickup_text) + ' \u2192 ' + esc(r.drop_text) + '</b><br><span class="muted">' + esc(fmt(r.created_at)) + '</span></span><span class="tr">' +
+      (done ? '\u20b9' + Math.round(r.final_fare || 0) : '<span class="badge">CANCELLED</span>') + '</span></summary>' +
+      '<div class="muted" style="line-height:1.8;padding:6px 0">Pickup' + (sp.length > 1 ? 's' : '') + ': ' + (sp.length ? sp.map(s => esc(s.address)).join(' \u2022 ') : esc(r.pickup_text)) +
+      '<br>Drop: ' + esc(r.drop_text) + '<br>Vehicle: ' + esc(r.vehicle_type) + (r.goods_note ? '<br>Goods: ' + esc(r.goods_note) : '') + (r.weight_kg ? '<br>Load: ' + r.weight_kg + ' kg' + (r.length_cm ? ', ' + Math.round(r.length_cm) + '\u00d7' + Math.round(r.width_cm) + '\u00d7' + Math.round(r.height_cm) + ' cm' : '') : '') +
+      (r.pickup_contact_name ? '<br>Sender: ' + esc(r.pickup_contact_name) : '') + (r.drop_contact_name ? '<br>Receiver: ' + esc(r.drop_contact_name) : '') +
+      (done ? '<br>Payment: ' + (r.payment_received ? 'Received' : 'Not marked received') + (comm[r.id] != null ? '<br>Commission: \u20b9' + Number(comm[r.id]).toFixed(2) : '') + '<br>Accepted: ' + esc(fmt(r.accepted_at)) + '<br>Delivered: ' + esc(fmt(r.delivered_at))
+        : (r.cancelled_by ? '<br>Cancelled by: ' + esc(r.cancelled_by) : '')) + '<br>Ref: ' + esc(String(r.id).slice(0, 8).toUpperCase()) + '</div></details>';
+  }).join('') : '<p class="muted">No completed trips yet.</p>') + '</div>';
 }
 document.addEventListener('click', async ev => {
   const el = ev.target.closest('[data-act]'); if (!el) return;
@@ -186,7 +210,7 @@ document.addEventListener('click', async ev => {
     if (!r.error && r.data) say('Trip completed. Well done!');
   }
   if (r && r.error) say(r.error.message);
-  busy = false; await refresh();
+  histAt = 0; busy = false; await refresh();
 });
 init();
 </script></body></html>
