@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a2a6e">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
-:root{--navy:#0a2a6e;--orange:#f56a00;--orange-dk:#b84a00;--green:#0b9a5a;--muted:#5b6785;--bg:#f1f4fa;--line:#d8dfec}
+:root{--navy:#0a2a6e;--orange:#f56a00;--orange-dk:#b84a00;--green:#0b9a5a;--muted:#5b6785;--bg:#f1f4fa;--line:#d8dfec;--red:#c0392b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--navy)}
 .wrap{max-width:480px;margin:auto;min-height:100vh}
@@ -19,6 +19,7 @@ main{padding:14px}
 h2{font-size:15px;margin:0 0 8px}
 .field{margin:10px 0 0}.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px}
 input[type=text],input[type=email],input[type=password],input[type=number],input[type=tel],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--navy);background:#fff}
+input[type=file]{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px}
 .btn{width:100%;border:0;background:var(--navy);color:#fff;padding:13px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;margin-top:10px}
 .btn.go{background:var(--green)}.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
 .btn:disabled{opacity:.5}
@@ -38,12 +39,17 @@ input[type=text],input[type=email],input[type=password],input[type=number],input
 #tripMap{height:220px;border-radius:12px;margin-top:8px;border:1px solid var(--line)}
 .tablink{text-align:center;margin-top:10px}
 .tablink a{color:var(--orange-dk);font-weight:800;text-decoration:none;font-size:13px}
+.status-box{padding:14px;border-radius:14px;text-align:center;margin-top:10px}
+.status-pending{background:#fff7ef;border:2px solid #ffb97a;color:#8a4b00}
+.status-rejected{background:#fdecea;border:2px solid #e74c3c;color:#922b21}
+.status-box h3{margin:0 0 6px;font-size:16px}
 </style></head>
 <body><div class="wrap">
 <div class="top"><div class="word"><span class="po">PO</span><span class="goo">GOO</span><span class="tag">DRIVER</span></div><button class="link" id="out" hidden>Sign out</button></div>
 <main>
 <div class="msg" id="msg"></div>
 
+<!-- LOGIN / SIGNUP CARD -->
 <div id="login" class="card" hidden>
 <h2 id="authTitle">Driver sign in</h2>
 <div class="field"><label for="em">EMAIL</label><input id="em" type="email"></div>
@@ -64,6 +70,9 @@ input[type=text],input[type=email],input[type=password],input[type=number],input
   <div class="field"><label for="ct">CITY</label>
     <select id="ct"><option value="">Loading cities…</option></select>
   </div>
+  <div class="field"><label>DRIVING LICENCE</label><input id="docLic" type="file" accept="image/*"></div>
+  <div class="field"><label>RC BOOK</label><input id="docRc" type="file" accept="image/*"></div>
+  <div class="field"><label>INSURANCE</label><input id="docIns" type="file" accept="image/*"></div>
 </div>
 
 <button class="btn" id="go">Sign in</button>
@@ -71,6 +80,13 @@ input[type=text],input[type=email],input[type=password],input[type=number],input
 <p class="muted" style="margin-top:10px">After signup, POGOO admin will approve your account. You can sign in once approved.</p>
 </div>
 
+<!-- STATUS CARD (shows when pending or rejected) -->
+<div id="statusCard" class="card" hidden>
+  <div id="statusContent"></div>
+  <button class="btn alt" id="statusOut" style="margin-top:12px">Sign out</button>
+</div>
+
+<!-- MAIN APP -->
 <div id="app" hidden>
 <div class="card"><div class="row"><div><div class="route" id="veh"></div><div class="muted" id="vnum"></div></div><span class="badge" id="state">OFFLINE</span></div>
 <button class="btn" id="toggle">Go online</button></div>
@@ -89,7 +105,12 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 let me=null, drv=null, timer=null, busy=false, histAt=0, map=null, signupMode=false;
 
 function say(t){ const m=$("msg"); m.textContent=t||""; m.style.display=t?"block":"none"; }
-function show(w){ $("login").hidden=w!=="login"; $("app").hidden=w!=="app"; $("out").hidden=w==="login"; }
+function show(w){
+  $("login").hidden = w!=="login";
+  $("statusCard").hidden = w!=="status";
+  $("app").hidden = w!=="app";
+  $("out").hidden = w==="login";
+}
 
 async function loadCities(){
   const {data,error}=await sb.from("cities").select("id,name").eq("is_active",true).order("name");
@@ -109,6 +130,17 @@ $("toggleSignup").onclick = (e) => {
 
 sb.auth.onAuthStateChange(()=>setTimeout(init,0));
 
+async function uploadDoc(file, uid, type){
+  if(!file) return;
+  const path = `${uid}/${type}_${Date.now()}.jpg`;
+  const { error } = await sb.storage.from("driver-docs").upload(path, file);
+  if(error) throw error;
+  const { data } = sb.storage.from("driver-docs").getPublicUrl(path);
+  await sb.from("driver_documents").insert({
+    driver_id: uid, doc_type: type, file_url: data.publicUrl
+  });
+}
+
 $("go").onclick = async () => {
   say("");
   const email=$("em").value.trim(), pw=$("pw").value;
@@ -119,19 +151,28 @@ $("go").onclick = async () => {
     const vtype=$("vt").value, vnum=$("vn").value.trim(), city=$("ct").value;
     if(!name||!phone||!vtype||!vnum||!city){ say("Fill all fields."); return; }
 
+    $("go").disabled = true;
     const {data,error} = await sb.auth.signUp({email, password: pw});
-    if(error){ say(error.message); return; }
-    if(!data.user){ say("Signup failed."); return; }
+    if(error){ $("go").disabled=false; say(error.message); return; }
+    if(!data.user){ $("go").disabled=false; say("Signup failed."); return; }
 
     const {error: e2} = await sb.from("drivers").insert({
       id: data.user.id, name, phone, city_id: city,
       status: "pending", vehicle_type: vtype, vehicle_number: vnum, is_online: false
     });
-    if(e2){ say("Could not save details: " + e2.message); return; }
+    if(e2){ $("go").disabled=false; say("Could not save details: " + e2.message); return; }
 
     await sb.from("driver_partners").insert({ driver_id: data.user.id });
 
-    say("✅ Account created! Wait for POGOO approval. You will be able to sign in soon.");
+    // Upload documents (ignore errors)
+    try {
+      await uploadDoc($("docLic").files[0], data.user.id, "license");
+      await uploadDoc($("docRc").files[0], data.user.id, "rc");
+      await uploadDoc($("docIns").files[0], data.user.id, "insurance");
+    } catch(e) { console.warn("Doc upload:", e.message); }
+
+    $("go").disabled = false;
+    say("✅ Account created! Waiting for POGOO admin approval.");
     signupMode = false;
     $("signupFields").hidden = true;
     $("authTitle").textContent = "Driver sign in";
@@ -145,6 +186,7 @@ $("go").onclick = async () => {
 };
 
 $("out").onclick=async()=>{ clearInterval(timer); await sb.auth.signOut(); };
+$("statusOut").onclick=async()=>{ await sb.auth.signOut(); };
 
 async function init(){
   clearInterval(timer);
@@ -154,8 +196,19 @@ async function init(){
 
   const {data,error}=await sb.from("drivers").select("*").eq("id",me.id).maybeSingle();
   if(error){ say("Could not load account: "+error.message); show("login"); return; }
-  if(!data){ say("This is not a driver account yet."); show("login"); $("out").hidden=false; return; }
-  if(data.status!=="approved"){ say("Your account is "+data.status+". Wait for POGOO approval, then sign in again."); show("login"); $("out").hidden=false; return; }
+  if(!data){
+    $("statusContent").innerHTML='<div class="status-box status-pending"><h3>⏳ Account not found</h3><p>This is not a driver account yet. Please contact POGOO.</p></div>';
+    show("status"); $("out").hidden=false; return;
+  }
+
+  if(data.status === "pending"){
+    $("statusContent").innerHTML='<div class="status-box status-pending"><h3>⏳ Waiting for Approval</h3><p>Your account is pending. POGOO admin will verify your details and approve soon.</p><p class="muted">You will be able to go online once approved.</p></div>';
+    show("status"); return;
+  }
+  if(data.status !== "approved"){
+    $("statusContent").innerHTML='<div class="status-box status-rejected"><h3>❌ Account '+esc(data.status)+'</h3><p>Please contact POGOO admin for more info.</p></div>';
+    show("status"); return;
+  }
 
   drv=data;
   show("app"); say("");
