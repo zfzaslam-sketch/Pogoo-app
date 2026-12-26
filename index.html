@@ -2,52 +2,72 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>POGOO</title>
+<title>POGOO - Book & Deliver</title>
 <meta name="theme-color" content="#0a2a6e">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{--navy:#0a2a6e;--orange:#f56a00;--orange-dk:#b84a00;--green:#0b9a5a;--muted:#5b6785;--bg:#f1f4fa;--line:#d8dfec}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--navy)}
-.wrap{max-width:480px;margin:auto;min-height:100vh;background:var(--bg);box-shadow:0 0 30px #0a2a6e1a}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#fff}
-.word{font-size:30px;line-height:1;font-weight:900;font-style:italic}
-.po{color:var(--orange)}.goo{color:var(--green)}
-.tagline{font-size:11px;font-weight:700;margin-top:4px}
+.wrap{max-width:480px;margin:auto;min-height:100vh;background:var(--bg);box-shadow:0 0 30px #0a2a6e1a;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#fff;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:100}
+.word{font-size:26px;line-height:1;font-weight:900;font-style:italic}.po{color:var(--orange)}.goo{color:var(--green)}
+.tagline{font-size:10px;font-weight:700;margin-top:3px;color:var(--muted)}
 .pill{background:#fff1e3;color:var(--orange-dk);padding:4px 10px;border-radius:30px;font-size:10px;font-weight:800}
-.content{padding:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.section{font-weight:800;font-size:15px;margin:0 0 8px}
+.content{padding:14px;padding-bottom:90px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(10,42,110,.04)}
+.section{font-weight:800;font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:6px}
 .field{margin:10px 0 0}
-.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px}
-.field input,.field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--navy)}
-.btn{width:100%;border:0;background:var(--navy);color:#fff;padding:14px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;margin-top:10px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px}
+.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#f9fbfd;color:var(--navy)}
+.field input:focus,.field select:focus{outline:2px solid var(--orange);background:#fff}
+.btn{width:100%;border:0;background:var(--navy);color:#fff;padding:14px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;margin-top:10px;transition:.2s}
+.btn:active{transform:scale(.98)}
 .btn.go{background:var(--green)}
 .btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
-.btn:disabled{opacity:.5}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:#eaeef7;border-radius:11px;padding:3px;margin-top:10px}
-.seg button{border:0;background:transparent;padding:9px;border-radius:9px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
-.seg button.on{background:#fff;color:var(--navy)}
-.vehicles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.vehicle{border:2px solid var(--orange);border-radius:14px;padding:9px 4px;text-align:center;cursor:pointer;background:var(--navy);color:#fff}
-.vehicle.active{background:#fff;color:var(--navy)}
-.vehicle strong{display:block;font-size:12px;margin-top:6px}
-.vehicle small{color:#c9d3ea;font-size:10px}
-.vehicle.active small{color:var(--muted)}
-.estimate{margin:12px 0 0;padding:9px 11px;border:1px dashed #ffb97a;background:#fff7ef;border-radius:10px;font-size:12.5px}
-.note{font-size:11px;color:var(--muted);margin:12px 4px 0}
-#map{height:260px;border-radius:12px;margin-top:10px;border:1px solid var(--line)}
+.btn.sm{padding:9px 12px;font-size:13px;width:auto;border-radius:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#eaeef7;border-radius:11px;padding:4px;margin-top:10px}
+.seg button{border:0;background:transparent;padding:9px;border-radius:8px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px #0a2a6e22}
+
+/* Quick places & chips */
+.quick-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px}
+.chip.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+
+/* Vehicle selection */
+.vehicles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.vehicle{border:2px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;background:#fff;color:var(--navy);transition:.2s}
+.vehicle.active{border-color:var(--orange);background:#fff7ef;box-shadow:0 4px 12px rgba(245,106,0,.15)}
+.vicon{font-size:26px;margin-bottom:4px;display:block}
+.vehicle strong{display:block;font-size:13px}
+.vehicle small{color:var(--muted);font-size:10px;display:block;margin-top:2px}
+.vehicle .vprice{font-weight:800;font-size:12px;color:var(--orange-dk);margin-top:4px}
+
+/* Estimate breakdown box */
+.estimate{margin:12px 0 0;padding:12px;border:1px dashed #ffb97a;background:#fffdf9;border-radius:12px;font-size:13px}
+.fare-line{display:flex;justify-content:space-between;margin-bottom:4px;color:var(--muted)}
+.fare-total{display:flex;justify-content:space-between;font-weight:900;font-size:16px;border-top:1px dashed #ffb97a;padding-top:6px;margin-top:6px;color:var(--navy)}
+
+/* Map & Search */
+#map{height:240px;border-radius:12px;margin-top:10px;border:1px solid var(--line);z-index:1}
 .searchbox{position:relative}
-.searchbox input{padding-right:40px}
+.searchbox input{padding-right:36px;background:#fff}
 .searchbox .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;color:var(--muted)}
-.results{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:10px;max-height:220px;overflow:auto;z-index:1000;display:none}
+.results{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:10px;max-height:220px;overflow:auto;z-index:1000;display:none;box-shadow:0 4px 12px rgba(0,0,0,.1)}
 .results div{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
 .results div:hover{background:#f6f8fc}
-.bk{border-top:1px solid var(--line);padding:10px 0}
-.st{font-size:11px;font-weight:800;border-radius:20px;padding:3px 10px;background:#fff1e3;color:var(--orange-dk)}
-.st.done{background:#dff5ea;color:#066b3d}
-.st.off{background:#eceff5;color:var(--muted)}
-.foot{margin-top:18px;padding:12px;text-align:center;background:var(--navy);color:#ffb000;font-weight:900;letter-spacing:3px;font-size:13px;border-top:4px solid var(--orange)}
+.note{font-size:12px;color:var(--muted);margin:8px 2px 0}
+
+/* Bookings list */
+.bk{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#fafbfe}
+.bkrow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.st{font-size:10px;font-weight:800;border-radius:20px;padding:4px 10px;background:#fff1e3;color:var(--orange-dk);white-space:nowrap}
+.st.done{background:#dff5ea;color:#066b3d}.st.off{background:#eceff5;color:var(--muted)}
+.stop-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.addstop{width:100%;margin-top:8px;background:#fff;border:1.5px dashed var(--orange);color:var(--orange-dk);border-radius:10px;padding:9px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+
+.foot{margin-top:18px;padding:12px;text-align:center;background:var(--navy);color:#ffb000;font-weight:900;letter-spacing:3px;font-size:12px;border-top:4px solid var(--orange)}
 </style></head>
 <body><main class="wrap">
 <header class="top">
@@ -55,14 +75,15 @@ body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe
     <div class="word"><span class="po">PO</span><span class="goo">GOO</span></div>
     <div class="tagline">Book • Ride • Deliver</div>
   </div>
-  <span class="pill">EARLY PILOT</span>
+  <span class="pill">PILOT • CALICUT & MYSORE</span>
 </header>
 
 <div class="content">
-<h1>Book a ride or delivery</h1>
+<h1 style="font-size:18px;margin:0 0 12px">Where do you want to send?</h1>
 
+<!-- AUTH CARD -->
 <div class="card" id="authCard">
-  <p class="section">Sign in to book</p>
+  <p class="section">👤 Sign in to book</p>
   <div class="field"><label>EMAIL</label><input id="email" type="email" placeholder="you@example.com"></div>
   <div class="field"><label>PASSWORD</label><input id="password" type="password" placeholder="••••••••"></div>
   <div class="seg">
@@ -73,61 +94,94 @@ body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe
   <p class="note" id="authMsg"></p>
 </div>
 
+<!-- BOOKING APP -->
 <div id="bookingApp" hidden>
 
+<!-- City -->
 <div class="card">
-  <p class="section">Select your city</p>
+  <p class="section">📍 Select City</p>
   <div class="field">
     <select id="citySelect"><option value="">Loading cities…</option></select>
   </div>
 </div>
 
+<!-- Pickup & Drop with Map -->
 <div class="card">
-  <p class="section">Pickup location</p>
-  <div class="searchbox">
-    <input id="pickupSearch" type="text" placeholder="Search area, building, place…">
-    <button class="clear" id="pickupClear" type="button">×</button>
-    <div class="results" id="pickupResults"></div>
+  <p class="section">🚚 Route Details</p>
+  
+  <div class="field">
+    <label>Pickup Location</label>
+    <div class="searchbox">
+      <input id="pickupSearch" type="text" placeholder="Search building, area, place…">
+      <button class="clear" id="pickupClear" type="button">×</button>
+      <div class="results" id="pickupResults"></div>
+    </div>
+    <div class="quick-chips">
+      <button class="chip" id="useMyLocation" type="button">📱 Current Location</button>
+      <button class="chip" id="setHome" type="button">🏠 Home</button>
+      <button class="chip" id="setOffice" type="button">🏢 Office</button>
+    </div>
+    <p class="note" id="pickupMsg">Search or tap map to set pickup.</p>
   </div>
-  <button class="btn alt" id="useMyLocation" type="button">📍 Use my current location</button>
+
+  <div class="field" style="margin-top:14px">
+    <label>Drop Location</label>
+    <div class="searchbox">
+      <input id="dropSearch" type="text" placeholder="Search building, area, place…">
+      <button class="clear" id="dropClear" type="button">×</button>
+      <div class="results" id="dropResults"></div>
+    </div>
+    <p class="note" id="dropMsg">Search or tap map to set drop.</p>
+  </div>
+
+  <!-- Extra Stops -->
+  <div id="extraStops"></div>
+  <button class="addstop" id="addStopBtn" type="button">+ Add another pickup / stop</button>
+
   <div id="map"></div>
-  <p class="note" id="pickupMsg">Tap on the map to set pickup.</p>
 </div>
 
+<!-- Vehicle & Fare -->
 <div class="card">
-  <p class="section">Drop location</p>
-  <div class="searchbox">
-    <input id="dropSearch" type="text" placeholder="Search area, building, place…">
-    <button class="clear" id="dropClear" type="button">×</button>
-    <div class="results" id="dropResults"></div>
-  </div>
-  <p class="note" id="dropMsg">Search or tap on the map to set drop.</p>
-</div>
-
-<div class="card">
-  <p class="section">Goods & contact</p>
-  <div class="field"><label>WHAT ARE YOU SENDING?</label><input id="goodsNote" type="text" placeholder="e.g. 2 bags of rice"></div>
-  <div class="field"><label>WEIGHT (kg, optional)</label><input id="weight" type="number" min="0" step="0.1"></div>
-  <div class="field"><label>PICKUP CONTACT NAME</label><input id="pickupName" type="text"></div>
-  <div class="field"><label>PICKUP CONTACT PHONE</label><input id="pickupPhone" type="tel"></div>
-  <div class="field"><label>DROP CONTACT NAME</label><input id="dropName" type="text"></div>
-  <div class="field"><label>DROP CONTACT PHONE</label><input id="dropPhone" type="tel"></div>
-</div>
-
-<div class="card">
-  <p class="section">Pick a vehicle</p>
+  <p class="section">🚛 Choose Vehicle</p>
   <div class="vehicles" id="vehicles">
-    <div class="vehicle active" data-type="Bike"><strong>Bike</strong><small>Small parcels</small></div>
-    <div class="vehicle" data-type="3 Wheeler"><strong>3 Wheeler</strong><small>Medium loads</small></div>
-    <div class="vehicle" data-type="Tata Ace"><strong>Tata Ace</strong><small>Big loads</small></div>
+    <div class="vehicle active" data-type="Bike">
+      <span class="vicon">🏍️</span>
+      <strong>Bike</strong>
+      <small>Small parcels</small>
+      <div class="vprice" id="priceBike">₹40+</div>
+    </div>
+    <div class="vehicle" data-type="3 Wheeler">
+      <span class="vicon">🛺</span>
+      <strong>3 Wheeler</strong>
+      <small>Medium loads</small>
+      <div class="vprice" id="price3W">₹90+</div>
+    </div>
+    <div class="vehicle" data-type="Tata Ace">
+      <span class="vicon">🚚</span>
+      <strong>Tata Ace</strong>
+      <small>Big loads</small>
+      <div class="vprice" id="priceAce">₹180+</div>
+    </div>
   </div>
-  <div class="estimate" id="estimate">Choose pickup and drop to see fare.</div>
-  <button class="btn" id="bookBtn" type="button">Book now</button>
+
+  <div class="estimate" id="estimate">Choose pickup & drop to see transparent fare breakdown.</div>
+
+  <!-- Goods & Contact -->
+  <div class="field"><label>Goods description (optional)</label><input id="goodsNote" type="text" placeholder="e.g. 2 bags of rice, furniture"></div>
+  <div class="field"><label>Weight (kg, optional)</label><input id="weight" type="number" min="0" step="0.1"></div>
+  <div class="field"><label>Pickup Contact Name</label><input id="pickupName" type="text" placeholder="Sender name"></div>
+  <div class="field"><label>Pickup Contact Phone</label><input id="pickupPhone" type="tel" placeholder="10-digit mobile"></div>
+  <div class="field"><label>Drop Contact Name</label><input id="dropName" type="text" placeholder="Receiver name"></div>
+  <div class="field"><label>Drop Contact Phone</label><input id="dropPhone" type="tel" placeholder="10-digit mobile"></div>
+
+  <button class="btn go" id="bookBtn" type="button" style="margin-top:14px">Confirm & Book</button>
   <p class="note" id="bookMsg"></p>
 </div>
 
+<!-- My Bookings -->
 <div class="card">
-  <p class="section">My bookings</p>
+  <p class="section">📋 My Bookings</p>
   <div id="myBookings"><p class="note">Loading…</p></div>
 </div>
 
@@ -148,8 +202,12 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 
 let map, pickupMarker, dropMarker;
 let currentCity = null, currentAreas = [], currentRates = null;
-let pickup = null, drop = null;
+let pickup = null, drop = null, extraStops = [];
 let selectedType = "Bike";
+
+// Saved places from localStorage
+let saved = JSON.parse(localStorage.getItem("pogoo_saved") || '{"home":null,"office":null}');
+if(saved.home) { /* We can show chip active if selected */ }
 
 function haversine(a,b){
   const rad=x=>x*Math.PI/180;
@@ -168,32 +226,48 @@ function nearestArea(lat,lng){
   return best && bestD < 25 ? best : null;
 }
 
-function breakdown(p,d,type){
+function breakdown(p, d, type, extras=[]){
   if(!p||!d||!currentRates) return null;
   const r=currentRates[type]; if(!r) return null;
-  const km=haversine(p,d)*1.3;
+  // calculate total distance via extras
+  let pts = [p, ...extras, d];
+  let km = 0;
+  for(let i=0;i<pts.length-1;i++) km += haversine(pts[i],pts[i+1])*1.3;
   if(km<=0) return null;
-  const base=r.base, distanceFare=r.rate*km, timeFare=r.per_min*Math.max(10,km*2.5);
-  const subtotal=Math.max(r.min,base+distanceFare+timeFare);
-  const quoted=Math.round(subtotal/10)*10;
-  return {km,base,distanceFare,timeFare,quoted};
+  const base = r.base || r.min/2;
+  const distanceFare = r.rate * km;
+  const timeFare = (r.per_min || 1) * Math.max(10, km*2.5);
+  const extraFare = extras.length * 30; // 30 rs per extra stop
+  const subtotal = Math.max(r.min, base + distanceFare + timeFare) + extraFare;
+  const quoted = Math.round(subtotal/10)*10;
+  return {km, base, distanceFare, timeFare, extraFare, quoted};
 }
 
 function showEstimate(){
-  const b=breakdown(pickup,drop,selectedType);
-  const el=$("estimate");
-  if(!b){ el.textContent="Choose pickup and drop to see fare."; return; }
-  el.innerHTML=`<b>₹${b.quoted}</b> · ${b.km.toFixed(1)} km<br><span style="color:#5b6785">Base ₹${Math.round(b.base)} + Distance ₹${Math.round(b.distanceFare)} + Time ₹${Math.round(b.timeFare)}</span>`;
+  const b = breakdown(pickup, drop, selectedType, extraStops);
+  const el = $("estimate");
+  if(!b){ el.textContent="Choose pickup & drop to see transparent fare breakdown."; return; }
+  el.innerHTML=`
+    <div class="fare-line"><span>Base Fare</span><span>₹${Math.round(b.base)}</span></div>
+    <div class="fare-line"><span>Distance (${b.km.toFixed(1)} km)</span><span>₹${Math.round(b.distanceFare)}</span></div>
+    <div class="fare-line"><span>Time Estimate</span><span>₹${Math.round(b.timeFare)}</span></div>
+    ${b.extraFare ? `<div class="fare-line"><span>Extra Stops (${extraStops.length})</span><span>₹${b.extraFare}</span></div>` : ''}
+    <div class="fare-total"><span>Total Estimate</span><span>₹${b.quoted}</span></div>
+  `;
 }
 
-function setMarker(kind, latlng, label){
-  const m = kind==="pickup" ? pickupMarker : dropMarker;
-  if(m) map.removeLayer(m);
-  const color = kind==="pickup" ? "#0b9a5a" : "#f56a00";
-  const marker = L.marker(latlng,{
-    icon: L.divIcon({className:"",html:`<div style="width:22px;height:22px;border-radius:50%;background:${color};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)"></div>`})
-  }).addTo(map).bindPopup(label||kind);
-  if(kind==="pickup") pickupMarker=marker; else dropMarker=marker;
+function setMarker(kind, latlng, label, idx){
+  if(kind==="pickup"){
+    if(pickupMarker) map.removeLayer(pickupMarker);
+    pickupMarker = L.marker(latlng,{
+      icon: L.divIcon({className:"",html:`<div style="width:22px;height:22px;border-radius:50%;background:#0b9a5a;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)"></div>`})
+    }).addTo(map).bindPopup(label||"Pickup");
+  } else if(kind==="drop"){
+    if(dropMarker) map.removeLayer(dropMarker);
+    dropMarker = L.marker(latlng,{
+      icon: L.divIcon({className:"",html:`<div style="width:22px;height:22px;border-radius:50%;background:#f56a00;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)"></div>`})
+    }).addTo(map).bindPopup(label||"Drop");
+  }
 }
 
 function updatePickup(lat,lng,name){
@@ -201,17 +275,60 @@ function updatePickup(lat,lng,name){
   pickup={lat,lng,name:name||(area?area.name:"Pinned location"),area:area?area.name:""};
   setMarker("pickup",[lat,lng],pickup.name);
   $("pickupSearch").value=pickup.name;
-  $("pickupMsg").textContent = area ? `Area: ${area.name}` : "No area nearby — will use pinned location.";
+  $("pickupMsg").textContent = area ? `📍 Area: ${area.name}` : "📍 Pinned location";
   showEstimate();
 }
+
 function updateDrop(lat,lng,name){
   const area=nearestArea(lat,lng);
   drop={lat,lng,name:name||(area?area.name:"Pinned location"),area:area?area.name:""};
   setMarker("drop",[lat,lng],drop.name);
   $("dropSearch").value=drop.name;
-  $("dropMsg").textContent = area ? `Area: ${area.name}` : "No area nearby — will use pinned location.";
+  $("dropMsg").textContent = area ? `📍 Area: ${area.name}` : "📍 Pinned location";
   showEstimate();
 }
+
+// Extra Stops UI
+function renderExtraStops(){
+  const box = $("extraStops");
+  box.innerHTML = extraStops.map((st, i) => `
+    <div class="field" style="margin-top:10px">
+      <label>Extra Pickup ${i+1}</label>
+      <div style="display:flex;gap:6px">
+        <input type="text" value="${esc(st.name||'')}" readonly style="background:#f1f4fa">
+        <button type="button" class="btn alt sm" data-rmstop="${i}">✕</button>
+      </div>
+    </div>
+  `).join("");
+  $("addStopBtn").style.display = extraStops.length >= 2 ? "none" : "block";
+}
+
+$("addStopBtn").onclick = () => {
+  if(extraStops.length >= 2) return;
+  // For simplicity, add a dummy stop using current map center or prompt location
+  // Better: use search for extra stops. For this version, let's ask user to tap map (not implemented fully) - use nearest area name for demo
+  const name = prompt("Enter extra pickup area/building name:");
+  if(!name) return;
+  // Find matching area in currentAreas
+  const match = currentAreas.find(a => a.name.toLowerCase().includes(name.toLowerCase()));
+  if(match) {
+    extraStops.push({ lat: match.lat, lng: match.lng, name: match.name, area: match.name });
+  } else {
+    alert("Area not found in current city. Try exact area name.");
+    return;
+  }
+  renderExtraStops();
+  showEstimate();
+};
+
+document.addEventListener("click", e => {
+  const rm = e.target.closest("[data-rmstop]");
+  if(rm){
+    extraStops.splice(+rm.dataset.rmstop, 1);
+    renderExtraStops();
+    showEstimate();
+  }
+});
 
 async function loadCities(){
   const {data,error}=await sb.from("cities").select("*").eq("is_active",true).order("name");
@@ -235,11 +352,21 @@ async function loadCityData(cityId){
     if(!pickup) updatePickup(e.latlng.lat,e.latlng.lng);
     else if(!drop) updateDrop(e.latlng.lat,e.latlng.lng);
   });
-  pickup=null; drop=null; pickupMarker=null; dropMarker=null;
+  pickup=null; drop=null; extraStops=[]; pickupMarker=null; dropMarker=null;
   $("pickupSearch").value=""; $("dropSearch").value="";
-  $("pickupMsg").textContent="Search or tap on the map to set pickup.";
-  $("dropMsg").textContent="Search or tap on the map to set drop.";
+  $("pickupMsg").textContent="Search or tap on map to set pickup.";
+  $("dropMsg").textContent="Search or tap on map to set drop.";
+  renderExtraStops();
   showEstimate();
+  // Update vehicle prices based on new rates
+  updateVehiclePrices();
+}
+
+function updateVehiclePrices(){
+  if(!currentRates) return;
+  $("priceBike").textContent = "₹" + (currentRates["Bike"]?.min || 40) + "+";
+  $("price3W").textContent = "₹" + (currentRates["3 Wheeler"]?.min || 90) + "+";
+  $("priceAce").textContent = "₹" + (currentRates["Tata Ace"]?.min || 180) + "+";
 }
 
 async function searchPlaces(q, which){
@@ -269,115 +396,11 @@ function wireSearch(inputId, resultsId, which){
 wireSearch("pickupSearch","pickupResults","pickup");
 wireSearch("dropSearch","dropResults","drop");
 
-$("pickupClear").onclick=()=>{ pickup=null; $("pickupSearch").value=""; if(pickupMarker){map.removeLayer(pickupMarker);pickupMarker=null;} };
-$("dropClear").onclick=()=>{ drop=null; $("dropSearch").value=""; if(dropMarker){map.removeLayer(dropMarker);dropMarker=null;} };
+$("pickupClear").onclick=()=>{ pickup=null; $("pickupSearch").value=""; if(pickupMarker){map.removeLayer(pickupMarker);pickupMarker=null;} showEstimate(); };
+$("dropClear").onclick=()=>{ drop=null; $("dropSearch").value=""; if(dropMarker){map.removeLayer(dropMarker);dropMarker=null;} showEstimate(); };
 
 $("useMyLocation").onclick=()=>{
   if(!navigator.geolocation){ alert("Geolocation not supported"); return; }
   $("pickupMsg").textContent="Getting your location…";
   navigator.geolocation.getCurrentPosition(pos=>{
-    updatePickup(pos.coords.latitude,pos.coords.longitude,"My current location");
-  },err=>{ $("pickupMsg").textContent="Location failed: "+err.message; });
-};
-
-$("citySelect").onchange=async()=>{
-  const v=$("citySelect").value;
-  if(v) await loadCityData(v);
-};
-
-let authMode="signin";
-$("tabSignIn").onclick=()=>{authMode="signin";$("tabSignIn").classList.add("on");$("tabSignUp").classList.remove("on");$("authBtn").textContent="Sign in";};
-$("tabSignUp").onclick=()=>{authMode="signup";$("tabSignUp").classList.add("on");$("tabSignIn").classList.remove("on");$("authBtn").textContent="Create account";};
-$("authBtn").onclick=async()=>{
-  const email=$("email").value.trim(), pw=$("password").value;
-  $("authMsg").textContent="";
-  if(!email||!pw){ $("authMsg").textContent="Enter email and password."; return; }
-  let r = authMode==="signin"
-    ? await sb.auth.signInWithPassword({email,password:pw})
-    : await sb.auth.signUp({email,password:pw});
-  if(r.error){ $("authMsg").textContent=r.error.message; return; }
-  if(authMode==="signup"&&!r.data.session){ $("authMsg").textContent="Check email to confirm, then sign in."; return; }
-};
-$("signOutBtn").onclick=async()=>{ await sb.auth.signOut(); };
-
-sb.auth.onAuthStateChange((_,session)=>{
-  if(session){ $("authCard").hidden=true; $("bookingApp").hidden=false; loadMyBookings(); subscribeMyBookings(session.user.id); }
-  else { $("authCard").hidden=false; $("bookingApp").hidden=true; }
-});
-
-$("vehicles").addEventListener("click",ev=>{
-  const el=ev.target.closest(".vehicle"); if(!el) return;
-  document.querySelectorAll(".vehicle").forEach(v=>v.classList.remove("active"));
-  el.classList.add("active"); selectedType=el.dataset.type; showEstimate();
-});
-
-$("bookBtn").onclick=async()=>{
-  $("bookMsg").textContent="";
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session){ $("bookMsg").textContent="Please sign in first."; return; }
-  if(!currentCity){ $("bookMsg").textContent="Select a city."; return; }
-  if(!pickup||!drop){ $("bookMsg").textContent="Set pickup and drop."; return; }
-  const b=breakdown(pickup,drop,selectedType);
-  if(!b){ $("bookMsg").textContent="Could not calculate fare."; return; }
-  const btn=$("bookBtn"); btn.disabled=true;
-  const {error}=await sb.from("bookings").insert({
-    customer_id:session.user.id,
-    city_id:currentCity,
-    pickup_text:pickup.area||pickup.name,
-    drop_text:drop.area||drop.name,
-    pickup_lat:pickup.lat, pickup_lng:pickup.lng,
-    drop_lat:drop.lat, drop_lng:drop.lng,
-    vehicle_type:selectedType,
-    goods_note:$("goodsNote").value.trim()||null,
-    weight_kg:$("weight").value?+$("weight").value:null,
-    distance_km:b.km, base_fare:b.base, distance_fare:b.distanceFare, time_fare:b.timeFare,
-    quoted_fare:b.quoted,
-    pickup_contact_name:$("pickupName").value.trim()||null,
-    pickup_contact_phone:$("pickupPhone").value.trim()||null,
-    drop_contact_name:$("dropName").value.trim()||null,
-    drop_contact_phone:$("dropPhone").value.trim()||null
-  });
-  btn.disabled=false;
-  if(error){ $("bookMsg").textContent="Booking failed: "+error.message; return; }
-  $("bookMsg").textContent="✅ Booked! Searching for a driver…";
-  loadMyBookings();
-};
-
-async function loadMyBookings(){
-  const {data:{session}}=await sb.auth.getSession(); if(!session) return;
-  const {data,error}=await sb.from("bookings")
-    .select("id,pickup_text,drop_text,vehicle_type,status,quoted_fare,final_fare,created_at")
-    .eq("customer_id",session.user.id).order("created_at",{ascending:false}).limit(20);
-  const el=$("myBookings");
-  if(error){ el.innerHTML=`<p class="note">${esc(error.message)}</p>`; return; }
-  if(!data||!data.length){ el.innerHTML='<p class="note">No bookings yet.</p>'; return; }
-  el.innerHTML=data.map(r=>{
-    const st=r.status, cls=st==="delivered"?"done":(st==="cancelled"?"off":"");
-    const fare=r.final_fare!=null?`₹${Math.round(r.final_fare)}`:(r.quoted_fare!=null?`₹${Math.round(r.quoted_fare)}`:"—");
-    const canCancel=["pending","accepted","at_pickup"].includes(st);
-    return `<div class="bk"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(r.pickup_text)} → ${esc(r.drop_text)}</b><div class="note">${esc(r.vehicle_type)} · ${fare}</div></div><span class="st ${cls}">${esc(st.toUpperCase())}</span></div>${canCancel?`<button class="btn alt" data-cancel="${esc(r.id)}" style="margin-top:8px">Cancel</button>`:""}</div>`;
-  }).join("");
-}
-
-$("myBookings").addEventListener("click",async ev=>{
-  const btn=ev.target.closest("[data-cancel]"); if(!btn) return;
-  if(!confirm("Cancel booking?")) return;
-  btn.disabled=true;
-  const {error}=await sb.from("bookings").update({status:"cancelled",cancelled_by:"customer"}).eq("id",btn.dataset.cancel);
-  if(error){ alert(error.message); btn.disabled=false; return; }
-  loadMyBookings();
-});
-
-function subscribeMyBookings(uid){
-  sb.channel("cust-"+uid)
-    .on("postgres_changes",{event:"*",schema:"public",table:"bookings",filter:`customer_id=eq.${uid}`},()=>loadMyBookings())
-    .subscribe();
-}
-
-(async function init(){
-  await loadCities();
-  const {data:{session}}=await sb.auth.getSession();
-  if(session){ $("authCard").hidden=true; $("bookingApp").hidden=false; loadMyBookings(); }
-})();
-</script>
-</body></html>
+    updatePickup(pos.coords.latitude,pos.coords.longitude,"My
