@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>POGOO Driver</title>
 <meta name="theme-color" content="#0a2a6e">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{--navy:#0a2a6e;--orange:#f56a00;--orange-dk:#b84a00;--green:#0b9a5a;--muted:#5b6785;--bg:#f1f4fa;--line:#d8dfec}
 *{box-sizing:border-box}
@@ -11,13 +12,13 @@ body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe
 .wrap{max-width:480px;margin:auto;min-height:100vh}
 .top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;border-bottom:4px solid var(--orange)}
 .word{font-size:26px;line-height:1;font-weight:900;font-style:italic}.po{color:var(--orange)}.goo{color:var(--green)}
-.tag{font-size:11px;font-weight:800;background:var(--navy);color:#fff;border-radius:20px;padding:3px 10px;margin-left:8px;font-style:normal;vertical-align:middle}
+.tag{font-size:11px;font-weight:800;background:var(--navy);color:#fff;border-radius:20px;padding:3px 10px;margin-left:8px}
 .link{background:none;border:0;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;padding:6px}
 main{padding:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 6px #0a2a6e0f}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 h2{font-size:15px;margin:0 0 8px}
 .field{margin:10px 0 0}.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px}
-input[type=text],input[type=email],input[type=password],input[type=number]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--navy);background:#fff}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=tel],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--navy);background:#fff}
 .btn{width:100%;border:0;background:var(--navy);color:#fff;padding:13px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;margin-top:10px}
 .btn.go{background:var(--green)}.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
 .btn:disabled{opacity:.5}
@@ -34,183 +35,243 @@ input[type=text],input[type=email],input[type=password],input[type=number]{width
 .trip summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
 .trip summary::-webkit-details-marker{display:none}.tr{font-weight:800;white-space:nowrap}
 .chk{display:flex;gap:10px;align-items:center;margin-top:12px}.chk input{width:20px;height:20px}
+#tripMap{height:220px;border-radius:12px;margin-top:8px;border:1px solid var(--line)}
+.tablink{text-align:center;margin-top:10px}
+.tablink a{color:var(--orange-dk);font-weight:800;text-decoration:none;font-size:13px}
 </style></head>
 <body><div class="wrap">
 <div class="top"><div class="word"><span class="po">PO</span><span class="goo">GOO</span><span class="tag">DRIVER</span></div><button class="link" id="out" hidden>Sign out</button></div>
 <main>
-<div class="msg" id="msg" role="status"></div>
+<div class="msg" id="msg"></div>
+
 <div id="login" class="card" hidden>
-<h2>Driver sign in</h2>
-<div class="field"><label for="em">EMAIL</label><input id="em" type="email" autocomplete="email"></div>
-<div class="field"><label for="pw">PASSWORD</label><input id="pw" type="password" autocomplete="current-password"></div>
-<button class="btn" id="go">Sign in</button>
-<p class="muted">Driver accounts are created by POGOO. Ask the admin if you cannot sign in.</p>
+<h2 id="authTitle">Driver sign in</h2>
+<div class="field"><label for="em">EMAIL</label><input id="em" type="email"></div>
+<div class="field"><label for="pw">PASSWORD</label><input id="pw" type="password"></div>
+
+<div id="signupFields" hidden>
+  <div class="field"><label for="nm">FULL NAME</label><input id="nm" type="text"></div>
+  <div class="field"><label for="ph">PHONE</label><input id="ph" type="tel" placeholder="10-digit mobile"></div>
+  <div class="field"><label for="vt">VEHICLE TYPE</label>
+    <select id="vt">
+      <option value="">Select vehicle…</option>
+      <option value="Bike">Bike</option>
+      <option value="3 Wheeler">3 Wheeler</option>
+      <option value="Tata Ace">Tata Ace</option>
+    </select>
+  </div>
+  <div class="field"><label for="vn">VEHICLE NUMBER</label><input id="vn" type="text" placeholder="KL-01-AB-1234"></div>
+  <div class="field"><label for="ct">CITY</label>
+    <select id="ct"><option value="">Loading cities…</option></select>
+  </div>
 </div>
+
+<button class="btn" id="go">Sign in</button>
+<div class="tablink"><a href="#" id="toggleSignup">New driver? Create account</a></div>
+<p class="muted" style="margin-top:10px">After signup, POGOO admin will approve your account. You can sign in once approved.</p>
+</div>
+
 <div id="app" hidden>
 <div class="card"><div class="row"><div><div class="route" id="veh"></div><div class="muted" id="vnum"></div></div><span class="badge" id="state">OFFLINE</span></div>
 <button class="btn" id="toggle">Go online</button></div>
 <div id="trip"></div>
 <div id="reqs"></div>
-<div class="card"><h2>This week</h2><div class="stats"><div><b id="s1">0</b><span>Trips</span></div><div><b id="s2">&#8377;0</b><span>Fare collected</span></div><div><b id="s3">&#8377;0</b><span>Commission due</span></div></div></div>
+<div class="card"><h2>This week</h2><div class="stats"><div><b id="s1">0</b><span>Trips</span></div><div><b id="s2">₹0</b><span>Fare collected</span></div><div><b id="s3">₹0</b><span>Commission due</span></div></div></div>
 <div id="hist"></div>
 </div>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const sb = window.supabase.createClient("https://iuchsuysmxcxanlxycvm.supabase.co", "sb_publishable_bYQcku5bX7Fk2XAEyNmUgQ_Tie1XzNu");
+const sb = window.supabase.createClient("https://iuchsuysmxcxanlxycvm.supabase.co","sb_publishable_bYQcku5bX7Fk2XAEyNmUgQ_Tie1XzNu");
 const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let me = null, drv = null, timer = null, busy = false, histAt = 0;
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me=null, drv=null, timer=null, busy=false, histAt=0, map=null, signupMode=false;
 
-const AREAS = {"Palayam":[11.2510,75.7810],"Mananchira":[11.2588,75.7804],"Kozhikode Beach":[11.2600,75.7700],"Railway Station":[11.2437,75.7840],"Puthiyara":[11.2430,75.7870],"Kallai":[11.2370,75.7690],"Mavoor Road":[11.2550,75.8000],"Nadakkave":[11.2740,75.7790],"West Hill":[11.2820,75.7650],"Thondayad":[11.2870,75.8030],"Medical College":[11.2733,75.8350],"Chevayur":[11.2840,75.8120],"Nallalam":[11.2290,75.7960],"Pantheerankavu":[11.2200,75.8100],"Feroke":[11.1840,75.8430],"Ramanattukara":[11.1760,75.8620],"Kunnamangalam":[11.3050,75.8770],"Elathur":[11.3400,75.7480],"Koduvally":[11.3470,75.9200]};
-let RATES = {"Bike":{rate:18,min:40},"3 Wheeler":{rate:35,min:90},"Tata Ace":{rate:55,min:180}};
-function area(t) { t = String(t).toLowerCase(); return Object.keys(AREAS).find(k => t.includes(k.toLowerCase())); }
-let EXTRA_FEE = 30;
-function estimate(p, d, type, extras) {
-  extras = extras || [];
-  const pts = [p].concat(extras, [d]).map(area), r = RATES[type];
-  if (pts.some(x => !x) || !r) return null;
-  const rad = x => x * Math.PI / 180; let km = 0;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [la1, lo1] = AREAS[pts[i]], [la2, lo2] = AREAS[pts[i + 1]];
-    const h = Math.sin(rad(la2 - la1) / 2) ** 2 + Math.cos(rad(la1)) * Math.cos(rad(la2)) * Math.sin(rad(lo2 - lo1) / 2) ** 2;
-    km += 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.3;
-  }
-  if (km === 0) return null;
-  const fare = Math.max(r.min, r.rate * km) + extras.length * EXTRA_FEE;
-  return {km, mid: Math.round(fare / 10) * 10, text: '\u20b9' + Math.round(fare * 0.9 / 10) * 10 + ' \u2013 \u20b9' + Math.round(fare * 1.1 / 10) * 10};
+function say(t){ const m=$("msg"); m.textContent=t||""; m.style.display=t?"block":"none"; }
+function show(w){ $("login").hidden=w!=="login"; $("app").hidden=w!=="app"; $("out").hidden=w==="login"; }
+
+async function loadCities(){
+  const {data,error}=await sb.from("cities").select("id,name").eq("is_active",true).order("name");
+  if(error||!data){ $("ct").innerHTML='<option value="">Failed to load</option>'; return; }
+  $("ct").innerHTML='<option value="">Select city…</option>'+data.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
 }
-function say(t) { const m = $('msg'); m.textContent = t || ''; m.style.display = t ? 'block' : 'none'; }
-function show(which) { $('login').hidden = which !== 'login'; $('app').hidden = which !== 'app'; $('out').hidden = which === 'login'; }
 
-sb.auth.onAuthStateChange(() => setTimeout(init, 0));
-$('go').onclick = async () => {
-  say('');
-  const {error} = await sb.auth.signInWithPassword({email: $('em').value.trim(), password: $('pw').value});
-  if (error) say(error.message);
+$("toggleSignup").onclick = (e) => {
+  e.preventDefault();
+  signupMode = !signupMode;
+  $("signupFields").hidden = !signupMode;
+  $("authTitle").textContent = signupMode ? "Create driver account" : "Driver sign in";
+  $("go").textContent = signupMode ? "Create account" : "Sign in";
+  $("toggleSignup").textContent = signupMode ? "Already have account? Sign in" : "New driver? Create account";
+  say("");
 };
-$('out').onclick = async () => { clearInterval(timer); await sb.auth.signOut(); };
 
-async function init() {
+sb.auth.onAuthStateChange(()=>setTimeout(init,0));
+
+$("go").onclick = async () => {
+  say("");
+  const email=$("em").value.trim(), pw=$("pw").value;
+  if(!email||!pw){ say("Enter email and password."); return; }
+
+  if(signupMode){
+    const name=$("nm").value.trim(), phone=$("ph").value.trim();
+    const vtype=$("vt").value, vnum=$("vn").value.trim(), city=$("ct").value;
+    if(!name||!phone||!vtype||!vnum||!city){ say("Fill all fields."); return; }
+
+    const {data,error} = await sb.auth.signUp({email, password: pw});
+    if(error){ say(error.message); return; }
+    if(!data.user){ say("Signup failed."); return; }
+
+    const {error: e2} = await sb.from("drivers").insert({
+      id: data.user.id, name, phone, city_id: city,
+      status: "pending", vehicle_type: vtype, vehicle_number: vnum, is_online: false
+    });
+    if(e2){ say("Could not save details: " + e2.message); return; }
+
+    await sb.from("driver_partners").insert({ driver_id: data.user.id });
+
+    say("✅ Account created! Wait for POGOO approval. You will be able to sign in soon.");
+    signupMode = false;
+    $("signupFields").hidden = true;
+    $("authTitle").textContent = "Driver sign in";
+    $("go").textContent = "Sign in";
+    $("toggleSignup").textContent = "New driver? Create account";
+    await sb.auth.signOut();
+  } else {
+    const {error} = await sb.auth.signInWithPassword({email, password: pw});
+    if(error) say(error.message);
+  }
+};
+
+$("out").onclick=async()=>{ clearInterval(timer); await sb.auth.signOut(); };
+
+async function init(){
   clearInterval(timer);
-  const {data: {session}} = await sb.auth.getSession();
+  const {data:{session}}=await sb.auth.getSession();
   me = session ? session.user : null;
-  if (!me) { show('login'); return; }
-  const {data, error} = await sb.from('drivers').select('*').eq('id', me.id).maybeSingle();
-  if (error) { say('Could not load your driver account: ' + error.message); show('login'); return; }
-  if (!data) { say('This account is not a driver account yet. Please contact POGOO.'); show('login'); $('out').hidden = false; return; }
-  if (data.status !== 'approved') { say('Your driver account is ' + data.status + '. You can start when POGOO approves it.'); show('login'); $('out').hidden = false; return; }
-  drv = data;
-  sb.from('settings').select('key,value').in('key', ['rates', 'extra_pickup_fee']).then(r => { (r.data || []).forEach(x => { if (x.key === 'rates' && x.value && x.value['Bike']) RATES = x.value; if (x.key === 'extra_pickup_fee' && Number.isFinite(+x.value)) EXTRA_FEE = +x.value; }); });
-  show('app'); say('');
+  if(!me){ show("login"); return; }
+
+  const {data,error}=await sb.from("drivers").select("*").eq("id",me.id).maybeSingle();
+  if(error){ say("Could not load account: "+error.message); show("login"); return; }
+  if(!data){ say("This is not a driver account yet."); show("login"); $("out").hidden=false; return; }
+  if(data.status!=="approved"){ say("Your account is "+data.status+". Wait for POGOO approval, then sign in again."); show("login"); $("out").hidden=false; return; }
+
+  drv=data;
+  show("app"); say("");
   paintHeader();
   refresh();
-  timer = setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+  timer=setInterval(()=>{ if(!document.hidden) refresh(); },5000);
 }
-function paintHeader() {
-  $('veh').textContent = drv.vehicle_type; $('vnum').textContent = drv.vehicle_number;
-  $('state').textContent = drv.is_online ? 'ONLINE' : 'OFFLINE'; $('state').className = 'badge' + (drv.is_online ? ' on' : '');
-  $('toggle').textContent = drv.is_online ? 'Go offline' : 'Go online'; $('toggle').className = 'btn' + (drv.is_online ? ' alt' : ' go');
+
+function paintHeader(){
+  $("veh").textContent=drv.vehicle_type;
+  $("vnum").textContent=(drv.vehicle_number||"")+(drv.name?" · "+drv.name:"");
+  $("state").textContent=drv.is_online?"ONLINE":"OFFLINE";
+  $("state").className="badge"+(drv.is_online?" on":"");
+  $("toggle").textContent=drv.is_online?"Go offline":"Go online";
+  $("toggle").className="btn"+(drv.is_online?" alt":" go");
 }
-$('toggle').onclick = async () => {
-  const {data, error} = await sb.rpc('set_driver_online', {p_online: !drv.is_online});
-  if (error || !data) { say(error ? error.message : 'Could not change status.'); return; }
-  drv.is_online = !drv.is_online; paintHeader(); refresh();
+
+$("toggle").onclick=async()=>{
+  const {data,error}=await sb.rpc("set_driver_online",{p_online:!drv.is_online});
+  if(error||!data){ say(error?error.message:"Could not change status."); return; }
+  drv.is_online=!drv.is_online; paintHeader(); refresh();
 };
 
-const NEXT = {accepted: ['at_pickup', 'Reached pickup'], at_pickup: ['picked_up', 'Goods picked up']};
-async function refresh() {
-  if (busy || !drv) return; busy = true;
-  try {
-    const {data: trips} = await sb.from('bookings').select('*').eq('driver_id', me.id).in('status', ['accepted', 'at_pickup', 'picked_up']).order('created_at', {ascending: false}).limit(1);
-    const trip = trips && trips[0];
+const NEXT={accepted:["at_pickup","Reached pickup"],at_pickup:["picked_up","Goods picked up"]};
+
+async function refresh(){
+  if(busy||!drv) return; busy=true;
+  try{
+    const {data:trips}=await sb.from("bookings").select("*").eq("driver_id",me.id)
+      .in("status",["accepted","at_pickup","picked_up"]).order("created_at",{ascending:false}).limit(1);
+    const trip=trips&&trips[0];
     await paintTrip(trip);
-    if (trip || !drv.is_online) { $('reqs').innerHTML = trip ? '' : '<div class="card"><p class="muted">Go online to receive booking requests.</p></div>'; }
+    if(trip||!drv.is_online){ $("reqs").innerHTML=trip?"":'<div class="card"><p class="muted">Go online to receive requests.</p></div>'; }
     else await paintRequests();
     await paintStats();
-    if (Date.now() - histAt > 30000) { histAt = Date.now(); await paintHistory(); }
-  } finally { busy = false; }
+    if(Date.now()-histAt>30000){ histAt=Date.now(); await paintHistory(); }
+  } finally { busy=false; }
 }
-const tel = (n, p) => '<b>' + esc(n || '-') + '</b> ' + (p ? '<a class="tel" href="tel:' + esc(p) + '">' + esc(p) + '</a>' : '');
-async function paintTrip(t) {
-  const box = $('trip');
-  if (!t) { box.innerHTML = ''; return; }
-  const {data: c, error: ce} = await sb.rpc('driver_trip_contact', {p_id: t.id});
-  if (ce) say('Could not load contact details: ' + ce.message);
-  const who = c && c[0] ? c[0] : {};
-  const {data: sr} = await sb.from('booking_stops').select('id,seq,address,contact_name,contact_phone,picked_at').eq('booking_id', t.id).order('seq');
-  const stops = sr || [];
-  const pending = stops.filter(z => !z.picked_at).length;
-  const e = estimate(t.pickup_text, t.drop_text, t.vehicle_type, stops.filter(z => z.seq > 1).map(z => z.address));
-  const stopsHtml = stops.length ? '<div style="margin:8px 0">' + stops.map(z => '<div style="border-top:1px solid var(--line);padding:8px 0"><b>Pickup ' + z.seq + ':</b> ' + esc(z.address) + '<br>' + tel(z.contact_name, z.contact_phone) +
-    (z.picked_at ? ' <span class="badge on">PICKED \u2713</span>' : (t.status === 'at_pickup' ? '<br><button class="btn go" style="margin-top:6px;padding:9px" data-act="stop" data-id="' + esc(z.id) + '">Picked up from here</button>' : '')) + '</div>').join('') + '</div>' : '';
-  const pickupLine = stops.length ? '' : 'Pickup contact: ' + tel(who.pickup_name, who.pickup_phone) + '<br>';
-  let action = '';
-  if (NEXT[t.status] && t.status === 'at_pickup' && pending > 0) action = '<p class="muted">Mark every pickup above as picked up first.</p>';
-  else if (NEXT[t.status]) action = '<button class="btn go" data-act="step" data-id="' + esc(t.id) + '" data-to="' + NEXT[t.status][0] + '">' + NEXT[t.status][1] + '</button>';
-  else action = '<div class="field"><label for="fare">FINAL FARE (\u20b9) COLLECTED FROM CUSTOMER</label><input id="fare" type="number" inputmode="decimal" min="1" max="100000" value="' + (e ? e.mid : '') + '"></div>' +
-    '<label class="chk"><input type="checkbox" id="paid"> Payment received (cash or UPI)</label>' +
-    '<button class="btn go" data-act="done" data-id="' + esc(t.id) + '">Mark delivered</button>';
-  box.innerHTML = '<div class="card"><div class="row"><h2>Current trip</h2><span class="badge">' + esc(t.status.replace('_', ' ').toUpperCase()) + '</span></div>' +
-    '<div class="route">' + esc(t.pickup_text) + ' \u2192 ' + esc(t.drop_text) + '</div>' +
-    '<p class="muted">' + esc(t.vehicle_type) + (t.goods_note ? ' \u00b7 ' + esc(t.goods_note) : '') + (t.weight_kg ? ' \u00b7 ' + t.weight_kg + ' kg' : '') + (t.length_cm ? ' \u00b7 ' + Math.round(t.length_cm) + '\u00d7' + Math.round(t.width_cm) + '\u00d7' + Math.round(t.height_cm) + ' cm' : '') + (e ? ' \u00b7 Estimate ' + esc(e.text) : '') + '</p>' +
-    stopsHtml + '<div style="margin:8px 0;line-height:1.8">' + pickupLine + 'Drop contact: ' + tel(who.drop_name, who.drop_phone) + '<br><span class="muted">Booked by: ' + tel(who.customer_name, who.customer_phone) + '</span></div>' + action + '</div>';
-}
-async function paintRequests() {
-  const {data, error} = await sb.rpc('driver_open_requests');
-  if (error) { $('reqs').innerHTML = '<div class="card"><p class="muted">' + esc(error.message) + '</p></div>'; return; }
-  const list = data || [];
-  $('reqs').innerHTML = '<div class="card"><h2>New requests (' + list.length + ')</h2>' + (list.length ? '' : '<p class="muted">No requests right now. This page checks every 5 seconds.</p>') +
-    list.map(r => { const e = estimate(r.pickup_text, r.drop_text, r.vehicle_type, r.extra_stops || []);
-      return '<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="route">' + esc(r.pickup_text) + ' \u2192 ' + esc(r.drop_text) + '</div>' +
-        '<p class="muted">' + esc(r.vehicle_type) + (r.goods_note ? ' \u00b7 ' + esc(r.goods_note) : '') + (r.weight_kg ? ' \u00b7 ' + r.weight_kg + ' kg' : '') + (r.size_cm ? ' \u00b7 ' + esc(r.size_cm) + ' cm' : '') + (r.extra_stops && r.extra_stops.length ? ' \u00b7 +' + r.extra_stops.length + ' extra pickup' : '') + (e ? ' \u00b7 ' + esc(e.text) + ' \u00b7 ~' + e.km.toFixed(1) + ' km' : '') + ' \u00b7 ' + Math.max(0, Math.round((Date.now() - new Date(r.created_at)) / 60000)) + ' min ago</p>' +
-        '<button class="btn go" data-act="accept" data-id="' + esc(r.id) + '">Accept</button></div>'; }).join('') + '</div>';
-}
-async function paintStats() {
-  const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  const {data: b} = await sb.from('bookings').select('final_fare').eq('driver_id', me.id).eq('status', 'delivered').gte('delivered_at', d.toISOString());
-  const {data: l} = await sb.from('commission_ledger').select('commission_amount').eq('driver_id', me.id).eq('settled', false);
-  const sum = (a, k) => (a || []).reduce((s, x) => s + Number(x[k] || 0), 0);
-  $('s1').textContent = (b || []).length; $('s2').textContent = '\u20b9' + Math.round(sum(b, 'final_fare')); $('s3').textContent = '\u20b9' + Math.round(sum(l, 'commission_amount'));
-}
-async function paintHistory() {
-  const {data, error} = await sb.from('bookings').select('id,pickup_text,drop_text,vehicle_type,goods_note,status,final_fare,payment_received,created_at,accepted_at,delivered_at,pickup_contact_name,drop_contact_name,cancelled_by,weight_kg,length_cm,width_cm,height_cm,booking_stops(seq,address)')
-    .eq('driver_id', me.id).in('status', ['delivered', 'cancelled']).order('created_at', {ascending: false}).limit(30);
-  if (error) { $('hist').innerHTML = '<div class="card"><p class="muted">' + esc(error.message) + '</p></div>'; return; }
-  const rows = data || [], ids = rows.map(r => r.id);
-  const l = ids.length ? (await sb.from('commission_ledger').select('booking_id,commission_amount').in('booking_id', ids)).data : [];
-  const comm = {}; (l || []).forEach(x => comm[x.booking_id] = x.commission_amount);
-  const fmt = t => t ? new Date(t).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '-';
-  $('hist').innerHTML = '<div class="card"><h2>My trips</h2>' + (rows.length ? rows.map(r => {
-    const sp = (r.booking_stops || []).slice().sort((a, b) => a.seq - b.seq), done = r.status === 'delivered';
-    return '<details class="trip"><summary><span><b>' + esc(r.pickup_text) + ' \u2192 ' + esc(r.drop_text) + '</b><br><span class="muted">' + esc(fmt(r.created_at)) + '</span></span><span class="tr">' +
-      (done ? '\u20b9' + Math.round(r.final_fare || 0) : '<span class="badge">CANCELLED</span>') + '</span></summary>' +
-      '<div class="muted" style="line-height:1.8;padding:6px 0">Pickup' + (sp.length > 1 ? 's' : '') + ': ' + (sp.length ? sp.map(s => esc(s.address)).join(' \u2022 ') : esc(r.pickup_text)) +
-      '<br>Drop: ' + esc(r.drop_text) + '<br>Vehicle: ' + esc(r.vehicle_type) + (r.goods_note ? '<br>Goods: ' + esc(r.goods_note) : '') + (r.weight_kg ? '<br>Load: ' + r.weight_kg + ' kg' + (r.length_cm ? ', ' + Math.round(r.length_cm) + '\u00d7' + Math.round(r.width_cm) + '\u00d7' + Math.round(r.height_cm) + ' cm' : '') : '') +
-      (r.pickup_contact_name ? '<br>Sender: ' + esc(r.pickup_contact_name) : '') + (r.drop_contact_name ? '<br>Receiver: ' + esc(r.drop_contact_name) : '') +
-      (done ? '<br>Payment: ' + (r.payment_received ? 'Received' : 'Not marked received') + (comm[r.id] != null ? '<br>Commission: \u20b9' + Number(comm[r.id]).toFixed(2) : '') + '<br>Accepted: ' + esc(fmt(r.accepted_at)) + '<br>Delivered: ' + esc(fmt(r.delivered_at))
-        : (r.cancelled_by ? '<br>Cancelled by: ' + esc(r.cancelled_by) : '')) + '<br>Ref: ' + esc(String(r.id).slice(0, 8).toUpperCase()) + '</div></details>';
-  }).join('') : '<p class="muted">No completed trips yet.</p>') + '</div>';
-}
-document.addEventListener('click', async ev => {
-  const el = ev.target.closest('[data-act]'); if (!el) return;
-  el.disabled = true; say('');
-  const id = el.dataset.id; let r;
-  if (el.dataset.act === 'accept') {
-    r = await sb.rpc('accept_booking', {p_id: id});
-    if (!r.error && !r.data) say('Sorry, another driver took this request.');
-  } else if (el.dataset.act === 'stop') {
-    r = await sb.rpc('pick_stop', {p_stop: id});
-  } else if (el.dataset.act === 'step') {
-    r = await sb.rpc('advance_booking', {p_id: id, p_status: el.dataset.to});
-  } else if (el.dataset.act === 'done') {
-    const fare = parseFloat($('fare').value);
-    if (!(fare > 0)) { say('Enter the final fare you collected.'); el.disabled = false; return; }
-    r = await sb.rpc('complete_booking', {p_id: id, p_final: fare, p_paid: $('paid').checked});
-    if (!r.error && r.data) say('Trip completed. Well done!');
+
+const tel=(n,p)=>"<b>"+esc(n||"-")+"</b> "+(p?'<a class="tel" href="tel:'+esc(p)+'">'+esc(p)+"</a>":"");
+
+async function paintTrip(t){
+  const box=$("trip");
+  if(!t){ box.innerHTML=""; return; }
+  const {data:c,error:ce}=await sb.rpc("driver_trip_contact",{p_id:t.id});
+  if(ce) say("Contact error: "+ce.message);
+  const who=c&&c[0]?c[0]:{};
+  let action="";
+  if(NEXT[t.status]) action='<button class="btn go" data-act="step" data-id="'+esc(t.id)+'" data-to="'+NEXT[t.status][0]+'">'+NEXT[t.status][1]+"</button>";
+  else action='<div class="field"><label>FINAL FARE (₹)</label><input id="fare" type="number" value="'+(t.quoted_fare||"")+'"></div><label class="chk"><input type="checkbox" id="paid"> Payment received</label><button class="btn go" data-act="done" data-id="'+esc(t.id)+'">Mark delivered</button>';
+
+  box.innerHTML='<div class="card"><div class="row"><h2>Current trip</h2><span class="badge">'+esc(t.status.toUpperCase())+'</span></div>'
+    +'<div class="route">'+esc(t.pickup_text)+" → "+esc(t.drop_text)+"</div>"
+    +'<p class="muted">'+esc(t.vehicle_type)+(t.goods_note?" · "+esc(t.goods_note):"")+(t.weight_kg?" · "+t.weight_kg+" kg":"")+(t.quoted_fare?" · ₹"+Math.round(t.quoted_fare):"")+"</p>"
+    +'<div id="tripMap"></div>'
+    +'<div style="margin:8px 0;line-height:1.8">Pickup contact: '+tel(who.pickup_name,who.pickup_phone)+"<br>Drop contact: "+tel(who.drop_name,who.drop_phone)+"<br><span class='muted'>Booked by: "+tel(who.customer_name,who.customer_phone)+"</span></div>"
+    +action+"</div>";
+
+  if(t.pickup_lat&&t.drop_lat){
+    const p=[+t.pickup_lat,+t.pickup_lng], d=[+t.drop_lat,+t.drop_lng];
+    if(map) map.remove();
+    map=L.map("tripMap").setView(p,12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
+    L.marker(p).addTo(map).bindPopup("Pickup");
+    L.marker(d).addTo(map).bindPopup("Drop");
+    L.polyline([p,d],{color:"#0a2a6e",weight:4}).addTo(map);
+    map.fitBounds([p,d],{padding:[30,30]});
   }
-  if (r && r.error) say(r.error.message);
-  histAt = 0; busy = false; await refresh();
+}
+
+async function paintRequests(){
+  const {data,error}=await sb.rpc("driver_open_requests");
+  if(error){ $("reqs").innerHTML='<div class="card"><p class="muted">'+esc(error.message)+"</p></div>"; return; }
+  const list=data||[];
+  $("reqs").innerHTML='<div class="card"><h2>New requests ('+list.length+")</h2>"
+    +(list.length?"":'<p class="muted">No requests now. Checking every 5 seconds.</p>')
+    +list.map(r=>'<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="route">'+esc(r.pickup_text)+" → "+esc(r.drop_text)+"</div>"
+      +'<p class="muted">'+esc(r.vehicle_type)+(r.goods_note?" · "+esc(r.goods_note):"")+(r.weight_kg?" · "+r.weight_kg+" kg":"")+(r.quoted_fare?" · ₹"+Math.round(r.quoted_fare):"")+"</p>"
+      +'<button class="btn go" data-act="accept" data-id="'+esc(r.id)+'">Accept</button></div>').join("")+"</div>";
+}
+
+async function paintStats(){
+  const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7));
+  const {data:b}=await sb.from("bookings").select("final_fare").eq("driver_id",me.id).eq("status","delivered").gte("delivered_at",d.toISOString());
+  const {data:l}=await sb.from("commission_ledger").select("commission_amount").eq("driver_id",me.id).eq("settled",false);
+  const sum=(a,k)=>(a||[]).reduce((s,x)=>s+Number(x[k]||0),0);
+  $("s1").textContent=(b||[]).length;
+  $("s2").textContent="₹"+Math.round(sum(b,"final_fare"));
+  $("s3").textContent="₹"+Math.round(sum(l,"commission_amount"));
+}
+
+async function paintHistory(){
+  const {data,error}=await sb.from("bookings").select("id,pickup_text,drop_text,vehicle_type,status,final_fare,payment_received,created_at,delivered_at")
+    .eq("driver_id",me.id).in("status",["delivered","cancelled"]).order("created_at",{ascending:false}).limit(30);
+  if(error){ $("hist").innerHTML='<div class="card"><p class="muted">'+esc(error.message)+"</p></div>"; return; }
+  const rows=data||[];
+  const fmt=t=>t?new Date(t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"-";
+  $("hist").innerHTML='<div class="card"><h2>My trips</h2>'+(rows.length?rows.map(r=>'<details class="trip"><summary><span><b>'+esc(r.pickup_text)+" → "+esc(r.drop_text)+'</b><br><span class="muted">'+esc(fmt(r.created_at))+'</span></span><span class="tr">'+(r.status==="delivered"?"₹"+Math.round(r.final_fare||0):'<span class="badge">CANCELLED</span>')+"</span></summary></details>").join(""):'<p class="muted">No trips yet.</p>')+"</div>";
+}
+
+document.addEventListener("click",async ev=>{
+  const el=ev.target.closest("[data-act]"); if(!el) return;
+  el.disabled=true; say("");
+  const id=el.dataset.id; let r;
+  if(el.dataset.act==="accept"){ r=await sb.rpc("accept_booking",{p_id:id}); if(!r.error&&!r.data) say("Another driver took it."); }
+  else if(el.dataset.act==="step"){ r=await sb.rpc("advance_booking",{p_id:id,p_status:el.dataset.to}); }
+  else if(el.dataset.act==="done"){
+    const fare=parseFloat($("fare").value);
+    if(!(fare>0)){ say("Enter final fare."); el.disabled=false; return; }
+    r=await sb.rpc("complete_booking",{p_id:id,p_final:fare,p_paid:$("paid").checked});
+    if(!r.error&&r.data) say("Trip completed!");
+  }
+  if(r&&r.error) say(r.error.message);
+  histAt=0; busy=false; await refresh();
 });
+
+loadCities();
 init();
 </script></body></html>
