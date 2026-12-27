@@ -16,16 +16,20 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .view{display:none;flex:1;overflow-y:auto;flex-direction:column}
 .view.active{display:flex}
 .hidden{display:none!important}
+
+/* AUTH */
 .auth-wrap{padding:20px;margin:auto;width:100%;max-width:400px}
 .auth-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,.05)}
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:#eaeef7;border-radius:10px;padding:4px;margin:14px 0}
 .tabs button{border:0;background:none;padding:8px;border-radius:8px;font:inherit;font-weight:700;color:var(--muted)}
 .tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .field{margin-top:10px}.field label{display:block;font-size:10px;font-weight:800;color:var(--muted);margin-bottom:4px}
-.field input{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fafbfc;outline:none}
+.field input,.field select{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fafbfc;outline:none}
 .btn{width:100%;border:0;background:var(--navy);color:#fff;padding:12px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px}
 .btn.go{background:var(--goo)}.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
 .err{color:#c0392b;font-size:12px;margin-top:6px;text-align:center;font-weight:700}
+
+/* BOOKING */
 .book-scroll{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;padding-bottom:16px}
 .card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);border:1px solid var(--line)}
 .city-sel{display:flex;align-items:center;gap:8px;font-weight:800}
@@ -44,8 +48,6 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .v-card small{font-size:10.5px;color:var(--muted);font-weight:700}
 .fare-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:2px}
 .fare-tot{display:flex;justify-content:space-between;font-weight:900;font-size:16px;border-top:1px dashed var(--line);padding-top:6px;margin-top:6px;color:var(--navy)}
-details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px}
-summary{font-weight:800;cursor:pointer;color:var(--navy)}
 .book-footer{padding:10px 14px 12px;background:#fff;border-top:1px solid var(--line);flex-shrink:0;box-shadow:0 -4px 12px rgba(0,0,0,.08);position:sticky;bottom:0;z-index:10}
 .book-footer .btn{margin-top:0}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;display:flex;align-items:flex-end;justify-content:center}
@@ -124,15 +126,28 @@ nav button.on{color:var(--navy);font-weight:800}
       <div id="estimate" style="margin-top:10px;font-size:12.5px;color:var(--muted)">Select pickup & drop to see fare.</div>
     </div>
 
-    <details>
-      <summary>Goods & Contact details (optional)</summary>
-      <div class="field"><label>Goods</label><input id="goodsNote" placeholder="e.g. 2 bags rice"></div>
-      <div class="field"><label>Weight kg</label><input id="weight" type="number"></div>
-      <div class="field"><label>Pickup Name</label><input id="pickupName"></div>
-      <div class="field"><label>Pickup Phone</label><input id="pickupPhone" type="tel"></div>
-      <div class="field"><label>Drop Name</label><input id="dropName"></div>
-      <div class="field"><label>Drop Phone</label><input id="dropPhone" type="tel"></div>
-    </details>
+    <div class="card">
+      <div class="field" style="margin-top:0">
+        <label>WHAT ARE YOU SENDING?</label>
+        <select id="goodsType">
+          <option value="">Select goods type…</option>
+          <option value="Household items">Household items</option>
+          <option value="Commercial goods">Commercial goods</option>
+          <option value="Documents">Documents</option>
+          <option value="Furniture">Furniture</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>PAYMENT METHOD</label>
+        <select id="paymentMethod">
+          <option value="cash">Cash</option>
+          <option value="upi">UPI</option>
+          <option value="wallet">POGOO Wallet</option>
+        </select>
+      </div>
+    </div>
   </div>
 
   <div class="book-footer">
@@ -329,7 +344,7 @@ $("bookBtn").onclick=async()=>{
   const {data:{session}}=await sb.auth.getSession();if(!session)return $("bookErr").textContent="Sign in first";
   if(!city||!pickup||!drop)return $("bookErr").textContent="Select city, pickup & drop";
   const b=calc(pickup,drop,type,stops);if(!b)return;
-  const {error}=await sb.from("bookings").insert({customer_id:session.user.id,city_id:city,pickup_text:pickup.area||pickup.name,drop_text:drop.area||drop.name,pickup_lat:pickup.lat,pickup_lng:pickup.lng,drop_lat:drop.lat,drop_lng:drop.lng,vehicle_type:type,goods_note:$("goodsNote").value.trim()||null,weight_kg:$("weight").value?+$("weight").value:null,distance_km:b.km,base_fare:b.base,distance_fare:b.dist,time_fare:b.tm,extra_stop_fare:b.exF,quoted_fare:b.q,pickup_contact_name:$("pickupName").value.trim()||null,pickup_contact_phone:$("pickupPhone").value.trim()||null,drop_contact_name:$("dropName").value.trim()||null,drop_contact_phone:$("dropPhone").value.trim()||null});
+  const {error}=await sb.from("bookings").insert({customer_id:session.user.id,city_id:city,pickup_text:pickup.area||pickup.name,drop_text:drop.area||drop.name,pickup_lat:pickup.lat,pickup_lng:pickup.lng,drop_lat:drop.lat,drop_lng:drop.lng,vehicle_type:type,goods_note:$("goodsType").value||null,payment_method:$("paymentMethod").value,distance_km:b.km,base_fare:b.base,distance_fare:b.dist,time_fare:b.tm,extra_stop_fare:b.exF,quoted_fare:b.q});
   if(error)$("bookErr").textContent=error.message;else{$("bookErr").textContent="✅ Booked!";loadBookings(session.user.id);}
 };
 
