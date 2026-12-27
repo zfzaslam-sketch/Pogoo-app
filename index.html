@@ -4,11 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>POGOO</title>
 <meta name="theme-color" content="#0a2a6e">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{--po:#f56a00;--goo:#0b9a5a;--navy:#0a2a6e;--bg:#f4f6fb;--line:#d8dfec;--muted:#5b6785;--white:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);font:14px/1.4 system-ui,-apple-system,Roboto,sans-serif;color:var(--navy);overflow:hidden}
-.app{max-width:480px;margin:auto;height:100vh;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.app{max-width:480px;margin:auto;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
 header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--navy);color:#fff;flex-shrink:0}
 .logo{font-size:22px;font-weight:900;font-style:italic}.logo .po{color:var(--po)}.logo .goo{color:#2ecc71}
 .badge{font-size:10px;font-weight:800;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:20px}
@@ -25,7 +26,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .btn{width:100%;border:0;background:var(--navy);color:#fff;padding:12px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px}
 .btn.go{background:var(--goo)}.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
 .err{color:#c0392b;font-size:12px;margin-top:6px;text-align:center;font-weight:700}
-.book-scroll{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.book-scroll{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;padding-bottom:16px}
 .card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);border:1px solid var(--line)}
 .city-sel{display:flex;align-items:center;gap:8px;font-weight:800}
 .city-sel select{border:0;background:#f4f6fb;padding:8px 10px;border-radius:8px;font:inherit;font-weight:800;flex:1;outline:none}
@@ -45,20 +46,23 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .fare-tot{display:flex;justify-content:space-between;font-weight:900;font-size:16px;border-top:1px dashed var(--line);padding-top:6px;margin-top:6px;color:var(--navy)}
 details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px}
 summary{font-weight:800;cursor:pointer;color:var(--navy)}
-.book-footer{padding:10px 14px 12px;background:#fff;border-top:1px solid var(--line);flex-shrink:0;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
+.book-footer{padding:10px 14px 12px;background:#fff;border-top:1px solid var(--line);flex-shrink:0;box-shadow:0 -4px 12px rgba(0,0,0,.08);position:sticky;bottom:0;z-index:10}
 .book-footer .btn{margin-top:0}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;display:flex;align-items:flex-end;justify-content:center}
 .modal.hidden{display:none}
-.modal-box{background:#fff;width:100%;max-width:480px;height:70vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.modal-box{background:#fff;width:100%;max-width:480px;height:80vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
 .modal-head{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
 .modal-head b{font-size:15px}
 .close-btn{border:0;background:#f4f6fb;width:30px;height:30px;border-radius:50%;font-weight:900;font-size:16px;cursor:pointer}
 .search-area{padding:10px 14px;border-bottom:1px solid var(--line)}
-.search-area input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;outline:none}
-.results{flex:1;overflow-y:auto;padding:0 14px}
-.res-item{padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.res-item b{display:block;font-size:13.5px}
-.res-item small{color:var(--muted);font-size:11.5px}
+.search-area input{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;font:inherit;outline:none}
+.results{max-height:150px;overflow-y:auto;border-bottom:1px solid var(--line)}
+.res-item{padding:10px 14px;border-bottom:1px solid #eee;cursor:pointer}
+.res-item b{display:block;font-size:13px}
+.res-item small{color:var(--muted);font-size:11px}
+#pickMap{flex:1;width:100%;min-height:200px}
+.map-btn-row{padding:8px 14px;border-bottom:1px solid var(--line);background:#f9fbfd}
+.map-btn{width:100%;border:1.5px solid var(--po);background:#fff7ef;color:#b84a00;padding:9px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer}
 .view-pad{padding:14px}
 .bk-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
 .bk-top{display:flex;justify-content:space-between;gap:8px}
@@ -150,21 +154,27 @@ nav button.on{color:var(--navy);font-weight:800}
 <div id="searchModal" class="modal hidden">
   <div class="modal-box">
     <div class="modal-head">
-      <b id="modalTitle">Search Location</b>
+      <b id="modalTitle">Select Location</b>
       <button class="close-btn" onclick="closeSearch()">✕</button>
     </div>
     <div class="search-area">
       <input id="searchInput" placeholder="Type building, area, place (e.g. Lulu Mall)">
     </div>
+    <div class="map-btn-row">
+      <button class="map-btn" id="toggleMapBtn">📍 Map-ൽ നിന്ന് തിരഞ്ഞെടുക്കുക</button>
+    </div>
+    <div id="pickMap" class="hidden"></div>
     <div class="results" id="searchResults"></div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const sb = window.supabase.createClient("https://iuchsuysmxcxanlxycvm.supabase.co","sb_publishable_bYQcku5bX7Fk2XAEyNmUgQ_Tie1XzNu");
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let city=null,areas=[],rates=null,pickup=null,drop=null,stops=[],type="Bike",searchMode="pickup";
+let popMap=null,popMarker=null,mapShown=false;
 
 const hav=(a,b)=>{const r=x=>x*Math.PI/180,[la1,lo1]=[a.lat,a.lng],[la2,lo2]=[b.lat,b.lng];const h=Math.sin(r(la2-la1)/2)**2+Math.cos(r(la1))*Math.cos(r(la2))*Math.sin(r(lo2-lo1)/2)**2;return 2*6371*Math.asin(Math.sqrt(h));};
 const near=(lat,lng)=>{let b=null,d=1e9;for(const a of areas){const x=hav({lat,lng},{lat:a.lat,lng:a.lng});if(x<d){d=x;b=a;}}return b&&d<25?b:null;};
@@ -188,6 +198,9 @@ window.openSearch = (mode) => {
   $("searchInput").value="";
   $("searchResults").innerHTML="";
   $("searchInput").focus();
+  $("pickMap").classList.add("hidden");
+  mapShown=false;
+  $("toggleMapBtn").textContent="📍 Map-ൽ നിന്ന് തിരഞ്ഞെടുക്കുക";
 };
 window.closeSearch = () => $("searchModal").classList.add("hidden");
 
@@ -206,6 +219,31 @@ $("searchInput").addEventListener("input", async (e) => {
   $("searchResults").innerHTML = html || "<p style='color:#777;padding:10px'>No places found</p>";
 });
 
+$("toggleMapBtn").addEventListener("click", () => {
+  mapShown = !mapShown;
+  if(mapShown){
+    $("pickMap").classList.remove("hidden");
+    $("searchResults").innerHTML="";
+    $("toggleMapBtn").textContent="🔍 സെർച്ചിലേക്ക് മടങ്ങുക";
+    if(!popMap){
+      const ctr=areas.length?[areas[0].lat,areas[0].lng]:[11.25,75.78];
+      popMap=L.map("pickMap").setView(ctr,12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(popMap);
+      popMap.on("click", e=>{
+        const lat=e.latlng.lat,lng=e.latlng.lng;
+        const a=near(lat,lng);
+        if(popMarker)popMap.removeLayer(popMarker);
+        popMarker=L.marker([lat,lng]).addTo(popMap).bindPopup(a?a.name:"Pinned").openPopup();
+        selectLoc(lat,lng,a?a.name:"Pinned","");
+      });
+    }
+    setTimeout(()=>popMap.invalidateSize(),200);
+  } else {
+    $("pickMap").classList.add("hidden");
+    $("toggleMapBtn").textContent="📍 Map-ൽ നിന്ന് തിരഞ്ഞെടുക്കുക";
+  }
+});
+
 window.selectLoc = (lat, lng, name, fullAddr) => {
   const a = near(lat, lng);
   const loc = { lat, lng, name: name, area: a ? a.name : name, addr: fullAddr || name };
@@ -220,15 +258,32 @@ window.selectLoc = (lat, lng, name, fullAddr) => {
   closeSearch();
 };
 
-async function loadCities(){const {data}=await sb.from("cities").select("*").eq("is_active",true).order("name");$("citySelect").innerHTML='<option value="">Select City…</option>'+(data||[]).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");}
+async function loadCities(){
+  let {data} = await sb.from("cities").select("*").eq("is_active",true).order("name");
+  if(!data || !data.length){
+    $("citySelect").innerHTML='<option value="">Select City…</option><option value="calicut">Calicut</option><option value="mysore">Mysore</option>';
+    return;
+  }
+  $("citySelect").innerHTML='<option value="">Select City…</option>'+data.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+}
+
 async function loadCity(id){
   city=id;
-  const {data:a}=await sb.from("areas").select("*").eq("city_id",id);
-  areas=a||[];
-  const {data:c}=await sb.from("cities").select("name").eq("id",id).maybeSingle();
-  const cn=c?.name||"Calicut";
-  const {data:s}=await sb.from("settings").select("value").eq("key","rates_"+cn).maybeSingle();
-  rates=s?.value||{Bike:{rate:18,min:40,base:20,per_min:1.5},"3 Wheeler":{rate:35,min:90,base:40,per_min:2.5},"Tata Ace":{rate:55,min:180,base:60,per_min:3.5}};
+  if(id==="calicut" || id==="mysore"){
+    const defaults = {
+      "calicut": [{name:"Palayam",lat:11.2510,lng:75.7810},{name:"Mananchira",lat:11.2588,lng:75.7804},{name:"Mavoor Road",lat:11.2550,lng:75.8000}],
+      "mysore": [{name:"Mysore Palace",lat:12.3052,lng:76.6551},{name:"Vijayanagar",lat:12.3200,lng:76.6100},{name:"Kuvempunagar",lat:12.2900,lng:76.6200}]
+    };
+    areas = defaults[id] || [];
+    rates={Bike:{rate:18,min:40,base:20,per_min:1.5},"3 Wheeler":{rate:35,min:90,base:40,per_min:2.5},"Tata Ace":{rate:55,min:180,base:60,per_min:3.5}};
+  } else {
+    const {data:a}=await sb.from("areas").select("*").eq("city_id",id);
+    areas=a||[];
+    const {data:c}=await sb.from("cities").select("name").eq("id",id).maybeSingle();
+    const cn=c?.name||"Calicut";
+    const {data:s}=await sb.from("settings").select("value").eq("key","rates_"+cn).maybeSingle();
+    rates=s?.value||{Bike:{rate:18,min:40,base:20,per_min:1.5},"3 Wheeler":{rate:35,min:90,base:40,per_min:2.5},"Tata Ace":{rate:55,min:180,base:60,per_min:3.5}};
+  }
   pickup=drop=null;
   $("pickupText").textContent="Pickup location";
   $("dropText").textContent="Drop location";
