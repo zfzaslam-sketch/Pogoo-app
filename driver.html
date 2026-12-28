@@ -11,7 +11,9 @@
 body{margin:0;background:var(--bg);font:14px/1.4 system-ui,-apple-system,Roboto,sans-serif;color:var(--navy);overflow:hidden}
 .app{max-width:480px;margin:auto;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
 header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--navy);color:#fff;flex-shrink:0}
-.logo{font-size:22px;font-weight:900;font-style:italic}.logo .po{color:var(--po)}.logo .goo{color:#2ecc71}
+.logo{font-size:22px;font-weight:900;font-style:italic}
+.logo .po{color:var(--po)}
+.logo .goo{color:#2ecc71}
 .badge{font-size:10px;font-weight:800;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:20px}
 .view{display:none;flex:1;overflow-y:auto;flex-direction:column}
 .view.active{display:flex}
@@ -21,11 +23,14 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:#eaeef7;border-radius:10px;padding:4px;margin:14px 0}
 .tabs button{border:0;background:none;padding:8px;border-radius:8px;font:inherit;font-weight:700;color:var(--muted)}
 .tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.field{margin-top:10px}.field label{display:block;font-size:10px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.field{margin-top:10px}
+.field label{display:block;font-size:10px;font-weight:800;color:var(--muted);margin-bottom:4px}
 .field input,.field select{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fafbfc;outline:none}
 .btn{width:100%;border:0;background:var(--navy);color:#fff;padding:12px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px}
-.btn.go{background:var(--goo)}.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
-.btn.danger{background:var(--red)}.btn.sm{padding:8px 10px;font-size:12px;border-radius:8px;margin-top:0}
+.btn.go{background:var(--goo)}
+.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.danger{background:var(--red)}
+.btn.sm{padding:8px 10px;font-size:12px;border-radius:8px;margin-top:0}
 .err{color:var(--red);font-size:12px;margin-top:6px;text-align:center;font-weight:700}
 .ok{color:var(--goo);font-size:12px;margin-top:6px;text-align:center;font-weight:700}
 .pad{padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -34,7 +39,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .route{font-weight:900;font-size:15px}
 .muted{color:var(--muted);font-size:12px}
 .tel{color:var(--navy);font-weight:800}
-.trip{border-top:1px solid var(--line);padding:10px 0}.trip:first-of-type{border-top:0}
+.trip{border-top:1px solid var(--line);padding:10px 0}
+.trip:first-of-type{border-top:0}
 .badge-st{font-size:10px;font-weight:800;padding:3px 8px;border-radius:12px;background:#fff1e3;color:#b84a00}
 .badge-st.on{background:#dff5ea;color:#066b3d}
 .badge-st.off{background:#eceff5;color:var(--muted)}
@@ -47,7 +53,9 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .stats b{display:block;font-size:15px}
 .stats span{font-size:10.5px;color:var(--muted)}
 #tripMap{height:180px;border-radius:10px;margin-top:8px;border:1px solid var(--line)}
-.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px}.chk input{width:18px;height:18px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px}
+.chk input{width:18px;height:18px}
+.otp-input{width:100%;padding:12px;border:2px solid var(--po);border-radius:10px;font:inherit;font-size:18px;font-weight:800;text-align:center;letter-spacing:6px;outline:none;background:#fff7ef}
 nav{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 0;flex-shrink:0}
 nav button{border:0;background:none;font:inherit;font-size:10.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
 nav button.on{color:var(--navy);font-weight:800}
@@ -55,8 +63,12 @@ nav button.on{color:var(--navy);font-weight:800}
 .status-pending{background:#fff7ef;border:2px solid #ffb97a;color:#8a4b00}
 .status-rejected{background:#fdecea;border:2px solid #e74c3c;color:#922b21}
 .status-box h3{margin:0 0 6px;font-size:16px}
+.rating-stars{display:flex;gap:8px;justify-content:center;margin:10px 0;font-size:32px;cursor:pointer}
+.rating-stars span{opacity:.3;transition:.2s}
+.rating-stars span.active{opacity:1}
 </style></head>
-<body><div class="app">
+<body>
+<div class="app">
 <header>
   <div class="logo"><span class="po">PO</span><span class="goo">GOO</span></div>
   <span class="badge">🚚 DRIVER</span>
@@ -66,17 +78,44 @@ nav button.on{color:var(--navy);font-weight:800}
   <div class="auth-wrap">
     <div class="auth-card">
       <h2 id="authTitle" style="margin:0 0 4px;font-size:19px">Driver sign in</h2>
-      <div class="tabs"><button id="tabSignIn" class="on">Sign in</button><button id="tabSignUp">Create account</button></div>
-      <div class="field"><label>EMAIL</label><input id="email" type="email" placeholder="driver@example.com"></div>
-      <div class="field"><label>PASSWORD</label><input id="password" type="password" placeholder="••••••••"></div>
+      <div class="tabs">
+        <button id="tabSignIn" class="on">Sign in</button>
+        <button id="tabSignUp">Create account</button>
+      </div>
+      <div class="field">
+        <label>EMAIL</label>
+        <input id="email" type="email" placeholder="driver@example.com">
+      </div>
+      <div class="field">
+        <label>PASSWORD</label>
+        <input id="password" type="password" placeholder="••••••••">
+      </div>
       <div id="signupFields" hidden>
-        <div class="field"><label>FULL NAME</label><input id="nm" type="text"></div>
-        <div class="field"><label>PHONE</label><input id="ph" type="tel"></div>
-        <div class="field"><label>VEHICLE TYPE</label>
-          <select id="vt"><option value="">Select…</option><option value="Bike">Bike</option><option value="3 Wheeler">3 Wheeler</option><option value="Tata Ace">Tata Ace</option></select>
+        <div class="field">
+          <label>FULL NAME</label>
+          <input id="nm" type="text">
         </div>
-        <div class="field"><label>VEHICLE NUMBER</label><input id="vn" type="text" placeholder="KL-01-AB-1234"></div>
-        <div class="field"><label>CITY</label><select id="ct"><option value="">Loading cities…</option></select></div>
+        <div class="field">
+          <label>PHONE</label>
+          <input id="ph" type="tel">
+        </div>
+        <div class="field">
+          <label>VEHICLE TYPE</label>
+          <select id="vt">
+            <option value="">Select…</option>
+            <option value="Bike">Bike</option>
+            <option value="3 Wheeler">3 Wheeler</option>
+            <option value="Tata Ace">Tata Ace</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>VEHICLE NUMBER</label>
+          <input id="vn" type="text" placeholder="KL-01-AB-1234">
+        </div>
+        <div class="field">
+          <label>CITY</label>
+          <select id="ct"><option value="">Loading cities…</option></select>
+        </div>
       </div>
       <button class="btn" id="authBtn">Sign in</button>
       <p class="err" id="authErr"></p>
@@ -95,11 +134,13 @@ nav button.on{color:var(--navy);font-weight:800}
   <div class="pad">
     <div class="card">
       <div class="row">
-        <div><div class="route" id="veh"></div><div class="muted" id="vnum"></div></div>
+        <div>
+          <div class="route" id="veh"></div>
+          <div class="muted" id="vnum"></div>
+        </div>
         <span class="badge-st" id="state">OFFLINE</span>
       </div>
       <button class="btn go" id="toggle">Go online</button>
-      <p class="err" id="homeErr"></p>
     </div>
 
     <div class="wallet-box">
@@ -122,7 +163,10 @@ nav button.on{color:var(--navy);font-weight:800}
 </div>
 
 <div id="viewHistory" class="view">
-  <div class="pad"><h3 style="margin:0">My Trips & Earnings</h3><div id="hist"></div></div>
+  <div class="pad">
+    <h3 style="margin:0">My Trips & Earnings</h3>
+    <div id="hist"></div>
+  </div>
 </div>
 
 <div id="viewProfile" class="view">
@@ -144,18 +188,62 @@ nav button.on{color:var(--navy);font-weight:800}
   <button data-view="viewProfile"><span style="font-size:17px">👤</span>Profile</button>
 </nav>
 </div>
+
+<!-- Rating Modal -->
+<div id="ratingModal" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:3000;display:none;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%;text-align:center">
+    <h3 style="margin:0 0 8px">Rate Customer</h3>
+    <p class="muted" style="margin:0 0 10px">How was the customer?</p>
+    <div class="rating-stars" id="ratingStars">
+      <span data-r="1">⭐</span>
+      <span data-r="2">⭐</span>
+      <span data-r="3">⭐</span>
+      <span data-r="4">⭐</span>
+      <span data-r="5">⭐</span>
+    </div>
+    <button class="btn go" id="ratingSubmit">Submit</button>
+    <button class="btn alt" id="ratingSkip">Skip</button>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const sb = window.supabase.createClient("https://iuchsuysmxcxanlxycvm.supabase.co","sb_publishable_bYQcku5bX7Fk2XAEyNmUgQ_Tie1XzNu");
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let me=null, drv=null, timer=null, busy=false, histAt=0, map=null, currentTripId=null, signupMode=false, rtChannel=null;
+let me=null, drv=null, timer=null, busy=false, histAt=0, map=null, signupMode=false;
+let lastReqCount = 0;
+let pendingRating = null;
+let currentRating = 0;
 const COMMISSION=0.18;
 
-function say(t){ $("authErr").textContent=t||""; }
-function sayHome(t){ const el=$("homeErr"); if(el) el.textContent=t||""; }
+// ===== BEEP SOUND =====
+function beep(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.3);
+  }catch(e){ console.warn("Beep error:", e); }
+}
 
+// ===== BROWSER NOTIFICATION =====
+function notify(title, body){
+  if("Notification" in window && Notification.permission === "granted"){
+    new Notification(title, {body: body, icon: "bike.png"});
+  }
+}
+if("Notification" in window && Notification.permission === "default"){
+  setTimeout(()=>Notification.requestPermission(), 3000);
+}
+
+function say(t){ $("authErr").textContent=t||""; }
 function showV(id){
   ["viewAuth","viewStatus","viewHome","viewHistory","viewProfile"].forEach(v=>$(v).classList.toggle("active",v===id));
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===id));
@@ -200,22 +288,12 @@ $("authBtn").onclick=async()=>{
 $("signOutBtn").onclick=()=>doSignOut();
 $("statusOut").onclick=()=>doSignOut();
 function doSignOut(){
-  clearInterval(timer);
-  timer=null;
-  if(rtChannel){ sb.removeChannel(rtChannel); rtChannel=null; }
-  sb.removeAllChannels();
-  me=null;
-  drv=null;
-  currentTripId=null;
-  if(map){ map.remove(); map=null; }
-  sb.auth.signOut().finally(()=>{
-    showState("viewAuth");
-  });
+  clearInterval(timer); timer=null; me=null; drv=null;
+  sb.auth.signOut().finally(()=>showState("viewAuth"));
 }
 
 async function init(){
   clearInterval(timer);
-  if(rtChannel){ sb.removeChannel(rtChannel); rtChannel=null; }
   const {data:{session}}=await sb.auth.getSession();
   me=session?session.user:null;
   if(!me){ showState("viewAuth"); return; }
@@ -239,16 +317,7 @@ async function init(){
   paintHeader();
   await paintPartner();
   refresh();
-
   timer=setInterval(()=>{ if(!document.hidden) refresh(); }, 5000);
-
-  rtChannel = sb.channel('pogoo-driver-bookings')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'bookings' },
-      () => { if (drv && drv.is_online) refresh(); }
-    )
-    .subscribe();
 }
 
 function paintHeader(){
@@ -261,13 +330,12 @@ function paintHeader(){
 }
 
 $("toggle").onclick=async()=>{
-  sayHome("");
-  $("toggle").disabled=true;
   const {data,error}=await sb.rpc("set_driver_online",{p_online:!drv.is_online});
-  $("toggle").disabled=false;
-  if(error||!data){ sayHome(error?error.message:"Could not change status."); return; }
+  if(error||!data){ say(error?error.message:"Could not change."); return; }
   drv.is_online=!drv.is_online; paintHeader(); refresh();
 };
+
+const NEXT={accepted:["at_pickup","Reached pickup"],at_pickup:["picked_up","Goods picked up"]};
 
 async function refresh(){
   if(busy||!drv) return; busy=true;
@@ -275,13 +343,11 @@ async function refresh(){
     const {data:trips}=await sb.from("bookings").select("*").eq("driver_id",me.id).in("status",["accepted","at_pickup","picked_up"]).order("created_at",{ascending:false}).limit(1);
     const trip=trips&&trips[0];
     await paintTrip(trip);
-    if(trip||!drv.is_online){ $("reqs").innerHTML=trip?"":'<div class="card"><p class="muted">You are offline. Go online to receive requests.</p></div>'; }
+    if(trip||!drv.is_online){ $("reqs").innerHTML=trip?"":'<div class="card"><p class="muted">Go online to receive requests.</p></div>'; }
     else await paintRequests();
     await paintStats();
     if(Date.now()-histAt>30000){ histAt=Date.now(); await paintHistory(); }
     await paintWallet();
-  } catch (e) {
-    console.warn("Refresh error:", e);
   } finally { busy=false; }
 }
 
@@ -289,64 +355,63 @@ const tel=(n,p)=>"<b>"+esc(n||"-")+"</b> "+(p?'<a class="tel" href="tel:'+esc(p)
 
 async function paintTrip(t){
   const box=$("trip");
-  if(!t){
-    currentTripId=null;
-    if(map){ map.remove(); map=null; }
-    box.innerHTML="";
-    return;
-  }
+  if(!t){ box.innerHTML=""; return; }
   const {data:c}=await sb.rpc("driver_trip_contact",{p_id:t.id});
   const who=c&&c[0]?c[0]:{};
   const b=t.quoted_fare||0, comm=Math.round(b*COMMISSION), net=b-comm;
-
   let action="";
   if(t.status==="accepted"){
     action='<button class="btn go" data-act="step" data-id="'+esc(t.id)+'" data-to="at_pickup">Reached pickup</button>';
   } else if(t.status==="at_pickup"){
-    action='<div class="field"><label>PICKUP OTP (Customer-ൽ നിന്ന് വാങ്ങുക)</label><input id="pickupOtp" type="number" maxlength="4" placeholder="4-digit OTP"></div>'
-      +'<button class="btn go" data-act="verify_pickup" data-id="'+esc(t.id)+'">Verify Pickup OTP</button>';
-  } else {
-    action='<div class="field"><label>DROP OTP (Customer-ൽ നിന്ന് വാങ്ങുക)</label><input id="dropOtp" type="number" maxlength="4" placeholder="4-digit OTP"></div>'
-      +'<div class="field"><label>EXTRA CHARGE (₹, max 30% - optional)</label><input id="extraFare" type="number" value="0" placeholder="0"></div>'
-      +'<label class="chk"><input type="checkbox" id="paid" checked> Payment received</label>'
-      +'<button class="btn go" data-act="done_otp" data-id="'+esc(t.id)+'">Verify OTP & Mark delivered</button>';
+    action='<div class="field"><label>PICKUP OTP (from customer)</label><input id="pickupOtp" type="tel" maxlength="4" placeholder="1234" class="otp-input"></div><button class="btn go" data-act="pickup" data-id="'+esc(t.id)+'">Verify Pickup OTP</button>';
+  } else if(t.status==="picked_up"){
+    action='<div class="field"><label>DROP OTP (from customer)</label><input id="dropOtp" type="tel" maxlength="4" placeholder="1234" class="otp-input"></div><div class="field"><label>FINAL FARE (₹)</label><input id="fare" type="number" value="'+(t.quoted_fare||"")+'"></div><label class="chk"><input type="checkbox" id="paid"> Payment received</label><button class="btn go" data-act="drop" data-id="'+esc(t.id)+'">Verify Drop OTP & Complete</button>';
   }
+  
+  box.innerHTML='<div class="card"><div class="row"><h2 style="margin:0;font-size:15px">Current trip</h2><span class="badge-st">'+esc(t.status.toUpperCase())+'</span></div>'
+    +'<div class="route" style="margin-top:8px">'+esc(t.pickup_text)+" → "+esc(t.drop_text)+"</div>"
+    +'<p class="muted">'+esc(t.vehicle_type)+(t.goods_note?" · "+esc(t.goods_note):"")+"</p>"
+    +'<div class="stats" style="margin:8px 0"><div><b>₹'+Math.round(b)+'</b><span>Fare</span></div><div><b>₹'+comm+'</b><span>Commission 18%</span></div><div><b>₹'+net+'</b><span>You earn</span></div></div>'
+    +'<div id="tripMap"></div>'
+    +'<div style="margin:8px 0;line-height:1.8">Pickup: '+tel(who.pickup_name,who.pickup_phone)+"<br>Drop: "+tel(who.drop_name,who.drop_phone)+"</div>"
+    +action+"</div>";
 
-  const mapEl = document.getElementById("tripMap");
-  if(currentTripId !== t.id || !mapEl){
-    currentTripId = t.id;
-    box.innerHTML='<div class="card"><div class="row"><h2 style="margin:0;font-size:15px">Current trip</h2><span class="badge-st">'+esc(t.status.toUpperCase())+'</span></div>'
-      +'<div class="route" style="margin-top:8px">'+esc(t.pickup_text)+" → "+esc(t.drop_text)+"</div>"
-      +'<p class="muted">'+esc(t.vehicle_type)+(t.goods_note?" · "+esc(t.goods_note):"")+"</p>"
-      +'<div class="stats" style="margin:8px 0"><div><b>₹'+Math.round(b)+'</b><span>Fare</span></div><div><b>₹'+comm+'</b><span>Commission 18%</span></div><div><b>₹'+net+'</b><span>You earn</span></div></div>'
-      +'<div id="tripMap"></div>'
-      +'<div style="margin:8px 0;line-height:1.8">Pickup: '+tel(who.pickup_name,who.pickup_phone)+"<br>Drop: "+tel(who.drop_name,who.drop_phone)+"</div>"
-      +'<div id="tripAction">'+action+"</div></div>";
-
-    if(t.pickup_lat&&t.drop_lat){
-      const p=[+t.pickup_lat,+t.pickup_lng], d=[+t.drop_lat,+t.drop_lng];
-      if(map) map.remove();
-      map=L.map("tripMap").setView(p,12);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
-      L.marker(p).addTo(map).bindPopup("Pickup");
-      L.marker(d).addTo(map).bindPopup("Drop");
-      L.polyline([p,d],{color:"#0a2a6e",weight:4}).addTo(map);
-      map.fitBounds([p,d],{padding:[30,30]});
-    }
-  } else {
-    const actBox = document.getElementById("tripAction");
-    if(actBox) actBox.innerHTML = action;
-    const badge = box.querySelector(".badge-st");
-    if(badge) badge.textContent = t.status.toUpperCase();
+  if(t.pickup_lat&&t.drop_lat){
+    const p=[+t.pickup_lat,+t.pickup_lng], d=[+t.drop_lat,+t.drop_lng];
+    if(map) map.remove();
+    map=L.map("tripMap").setView(p,12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
+    L.marker(p).addTo(map).bindPopup("Pickup");
+    L.marker(d).addTo(map).bindPopup("Drop");
+    L.polyline([p,d],{color:"#0a2a6e",weight:4}).addTo(map);
+    map.fitBounds([p,d],{padding:[30,30]});
+  }
+  
+  // Live tracking — 30 sec interval
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(pos=>{
+      sb.from("tracking").insert({
+        booking_id: t.id, driver_id: me.id,
+        lat: pos.coords.latitude, lng: pos.coords.longitude
+      });
+    }, ()=>{});
   }
 }
 
 async function paintRequests(){
   const {data,error}=await sb.rpc("driver_open_requests");
-  if(error){ $("reqs").innerHTML='<div class="card"><p class="err">'+esc(error.message)+"</p></div>"; return; }
+  if(error){ $("reqs").innerHTML='<div class="card"><p class="muted">'+esc(error.message)+"</p></div>"; return; }
   const list=data||[];
+  
+  // Beep + notification when new requests arrive
+  if(list.length > lastReqCount && lastReqCount > 0){
+    beep();
+    notify("🔔 New Booking Request", list[0].pickup_text + " → " + list[0].drop_text);
+  }
+  lastReqCount = list.length;
+  
   $("reqs").innerHTML='<div class="card"><h2 style="margin:0 0 8px;font-size:15px">New requests ('+list.length+")</h2>"
-    +(list.length?"":'<p class="muted">No requests right now.</p>')
+    +(list.length?"":'<p class="muted">No requests now.</p>')
     +list.map(r=>{ const b=r.quoted_fare||0, net=Math.round(b*(1-COMMISSION));
       return '<div class="trip"><div class="route">'+esc(r.pickup_text)+" → "+esc(r.drop_text)+"</div>"
       +'<p class="muted">'+esc(r.vehicle_type)+(r.goods_note?" · "+esc(r.goods_note):"")+"</p>"
@@ -398,38 +463,52 @@ async function paintPartner(){
 
 document.addEventListener("click",async ev=>{
   const el=ev.target.closest("[data-act]"); if(!el) return;
-  sayHome("");
   el.disabled=true;
   const id=el.dataset.id; let r;
-
   if(el.dataset.act==="accept"){
     r=await sb.rpc("accept_booking",{p_id:id});
-    if(!r.error && r.data===false){ sayHome("Already accepted by another driver."); el.disabled=false; await refresh(); return; }
-  }
-  else if(el.dataset.act==="step"){
+    if(!r.error&&!r.data) say("Another driver took it.");
+  } else if(el.dataset.act==="step"){
     r=await sb.rpc("advance_booking",{p_id:id,p_status:el.dataset.to});
-  }
-  else if(el.dataset.act==="verify_pickup"){
-    const otp=($("pickupOtp")?.value||"").trim();
-    if(otp.length!==4){ sayHome("Enter 4-digit Pickup OTP."); el.disabled=false; return; }
-    r=await sb.rpc("verify_pickup_otp",{p_id:id,p_otp:otp});
-    if(!r.error && r.data===false){ sayHome("Wrong Pickup OTP!"); el.disabled=false; return; }
-  }
-  else if(el.dataset.act==="done_otp"){
-    const otp=($("dropOtp")?.value||"").trim();
-    const extra=parseFloat($("extraFare")?.value||"0")||0;
-    if(otp.length!==4){ sayHome("Enter 4-digit Drop OTP."); el.disabled=false; return; }
-    r=await sb.rpc("complete_booking_otp",{p_id:id,p_otp:otp,p_extra_fare:extra,p_paid:$("paid").checked});
-    if(!r.error && r.data===false){ sayHome("Wrong Drop OTP or invalid trip!"); el.disabled=false; return; }
-  }
-
-  if(r && r.error){
-    sayHome("Error: "+r.error.message);
-    el.disabled=false;
-    return;
+  } else if(el.dataset.act==="pickup"){
+    const otp=$("pickupOtp").value.trim();
+    if(!otp){ say("Enter pickup OTP"); el.disabled=false; return; }
+    r=await sb.rpc("verify_pickup_otp",{p_booking:id, p_otp:otp});
+    if(!r.error&&r.data){ say("Pickup verified!"); }
+    else if(r.error){ say(r.error.message); el.disabled=false; return; }
+  } else if(el.dataset.act==="drop"){
+    const otp=$("dropOtp").value.trim();
+    const fare=parseFloat($("fare").value);
+    if(!otp){ say("Enter drop OTP"); el.disabled=false; return; }
+    if(!(fare>0)){ say("Enter final fare"); el.disabled=false; return; }
+    r=await sb.rpc("complete_booking_otp",{p_booking:id, p_otp:otp, p_final:fare, p_paid:$("paid").checked});
+    if(!r.error&&r.data){ say("Trip completed!"); pendingRating={bookingId:id}; showRatingModal(); }
+    else if(r.error){ say(r.error.message); el.disabled=false; return; }
   }
   histAt=0; busy=false; await refresh();
 });
+
+// ===== RATING SYSTEM =====
+function showRatingModal(){
+  currentRating=0;
+  $("ratingStars").querySelectorAll("span").forEach(s=>s.classList.remove("active"));
+  $("ratingModal").style.display="flex";
+}
+$("ratingStars").onclick=e=>{
+  const r=e.target.dataset.r;
+  if(!r) return;
+  currentRating=+r;
+  $("ratingStars").querySelectorAll("span").forEach(s=>{
+    s.classList.toggle("active", +s.dataset.r <= currentRating);
+  });
+};
+$("ratingSubmit").onclick=async()=>{
+  if(!currentRating || !pendingRating){ $("ratingModal").style.display="none"; return; }
+  await sb.from("bookings").update({rating:currentRating}).eq("id", pendingRating.bookingId);
+  $("ratingModal").style.display="none";
+  pendingRating=null;
+};
+$("ratingSkip").onclick=()=>{ $("ratingModal").style.display="none"; pendingRating=null; };
 
 sb.auth.onAuthStateChange((event,session)=>{
   if(event==="SIGNED_OUT"){ me=null; drv=null; showState("viewAuth"); return; }
