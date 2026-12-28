@@ -12,6 +12,7 @@ body{margin:0;background:var(--bg);font:14px/1.4 system-ui,-apple-system,Roboto,
 header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--navy);color:#fff;flex-shrink:0}
 .logo{font-size:22px;font-weight:900;font-style:italic}.logo .po{color:var(--po)}.logo .goo{color:#2ecc71}
 .badge{font-size:10px;font-weight:800;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:20px}
+.signout-btn{background:rgba(255,255,255,.15);color:#fff;border:0;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
 .view{display:none;flex:1;overflow-y:auto;flex-direction:column}
 .view.active{display:flex}
 .hidden{display:none!important}
@@ -27,6 +28,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .pad{padding:12px;display:flex;flex-direction:column;gap:10px}
 .card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);border:1px solid var(--line)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.muted{color:var(--muted);font-size:12px}
 .badge-st{font-size:10px;font-weight:800;padding:3px 8px;border-radius:12px;background:#fff1e3;color:#b84a00}
 .badge-st.on{background:#dff5ea;color:#066b3d}
 .badge-st.off{background:#eceff5;color:var(--muted)}
@@ -44,11 +46,19 @@ nav button.on{color:var(--navy);font-weight:800}
 .wallet-box{background:linear-gradient(135deg,var(--navy),#1e4bb8);color:#fff;border-radius:16px;padding:16px}
 .wallet-box h3{margin:0 0 4px;font-size:13px;opacity:.8}
 .wallet-box .big{font-size:26px;font-weight:900}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:#fff;border-radius:16px;padding:16px;max-width:400px;width:100%;max-height:80vh;overflow-y:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.modal-head h3{margin:0;font-size:16px}
+.modal-close{border:0;background:#f4f6fb;width:28px;height:28px;border-radius:50%;font-weight:900;font-size:14px;cursor:pointer}
 </style></head>
 <body><div class="app">
 <header>
   <div class="logo"><span class="po">PO</span><span class="goo">GOO</span></div>
-  <span class="badge">🛡️ ADMIN</span>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span class="badge">🛡️ ADMIN</span>
+    <button class="signout-btn" id="topSignOut" style="display:none">Sign out</button>
+  </div>
 </header>
 
 <div id="viewAuth" class="view active">
@@ -125,19 +135,36 @@ nav button.on{color:var(--navy);font-weight:800}
   <button data-view="viewProfit"><span style="font-size:17px">💰</span>Profit</button>
 </nav>
 </div>
+
+<!-- Modal for distribution details -->
+<div id="distModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">Distribution details</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script>
 const sb = window.supabase.createClient("https://iuchsuysmxcxanlxycvm.supabase.co","sb_publishable_bYQcku5bX7Fk2XAEyNmUgQ_Tie1XzNu");
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let me=null, admin=null;
+let me=null, admin=null, driverTab="pending";
 
 function say(t){ $("authErr").textContent=t||""; }
 function showV(id){
   ["viewAuth","viewDash","viewDrivers","viewBookings","viewProfit"].forEach(v=>$(v).classList.toggle("active",v===id));
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===id));
   $("bottomNav").classList.toggle("hidden", id==="viewAuth");
+  $("topSignOut").style.display = id==="viewAuth" ? "none" : "block";
 }
+
+$("topSignOut").onclick=async()=>{
+  await sb.auth.signOut();
+  showV("viewAuth");
+};
 
 sb.auth.onAuthStateChange(()=>setTimeout(init,0));
 $("go").onclick=async()=>{
@@ -155,6 +182,8 @@ async function init(){
   admin=data;
   showV("viewDash");
   loadDash();
+  loadBookings();
+  loadDistHistory();
 }
 
 async function loadDash(){
@@ -173,8 +202,6 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showV(b.dataset
 $("btnPending").onclick=()=>{ showV("viewDrivers"); document.querySelector('[data-tab="pending"]').click(); };
 $("btnProfit").onclick=()=>showV("viewProfit");
 
-// Driver tabs
-let driverTab="pending";
 document.querySelectorAll("#driverTabs button").forEach(b=>{
   b.onclick=()=>{
     driverTab=b.dataset.tab;
@@ -185,14 +212,13 @@ document.querySelectorAll("#driverTabs button").forEach(b=>{
 });
 
 async function loadDrivers(){
-  const sel="*,cities(name)";
-  let q=sb.from("drivers").select(sel).order("created_at",{ascending:false}).limit(100);
+  let q=sb.from("drivers").select("*,cities(name)").order("created_at",{ascending:false}).limit(100);
   if(driverTab==="pending") q=q.eq("status","pending");
   if(driverTab==="approved") q=q.eq("status","approved");
   if(driverTab==="partner") q=q.eq("is_partner",true);
   const {data,error}=await q;
   if(error){ $("driversList").innerHTML='<div class="card"><p class="err">'+esc(error.message)+"</p></div>"; return; }
-  if(!data||!data.length){ $("driversList").innerHTML='<div class="card"><p class="muted" style="color:var(--muted)">No drivers found.</p></div>'; return; }
+  if(!data||!data.length){ $("driversList").innerHTML='<div class="card"><p class="muted">No drivers found.</p></div>'; return; }
   $("driversList").innerHTML='<div class="card">'+data.map(d=>`
     <div class="item">
       <div class="row"><b>${esc(d.name||"-")}</b><span class="badge-st ${d.status==='approved'?'on':(d.status==='pending'?'':'off')}">${esc(d.status.toUpperCase())}</span></div>
@@ -216,20 +242,17 @@ document.addEventListener("click",async ev=>{
   loadDrivers(); loadDash();
 });
 
-// Bookings
 async function loadBookings(){
   const {data,error}=await sb.from("bookings").select("*,cities(name)").order("created_at",{ascending:false}).limit(50);
   if(error){ $("bookingsList").innerHTML='<div class="card"><p class="err">'+esc(error.message)+"</p></div>"; return; }
-  if(!data||!data.length){ $("bookingsList").innerHTML='<div class="card"><p class="muted" style="color:var(--muted)">No bookings yet.</p></div>'; return; }
+  if(!data||!data.length){ $("bookingsList").innerHTML='<div class="card"><p class="muted">No bookings yet.</p></div>'; return; }
   $("bookingsList").innerHTML='<div class="card">'+data.map(b=>`
     <div class="item">
       <div class="row"><b>${esc(b.pickup_text)} → ${esc(b.drop_text)}</b><span class="badge-st">${esc(b.status.toUpperCase())}</span></div>
       <div class="muted">${esc(b.vehicle_type)} · ${esc(b.cities?.name||"-")} · ₹${Math.round(b.final_fare||b.quoted_fare||0)}</div>
     </div>`).join("")+"</div>";
 }
-loadBookings();
 
-// Profit distribution
 $("runDist").onclick=async()=>{
   const s=$("pStart").value, e=$("pEnd").value, p=parseFloat($("pProfit").value);
   if(!s||!e||!(p>0)){ $("distMsg").textContent="Fill all fields"; return; }
@@ -238,12 +261,35 @@ $("runDist").onclick=async()=>{
   $("runDist").disabled=false;
   if(error){ $("distMsg").textContent="Error: "+error.message; return; }
   $("distMsg").textContent="✅ Distribution done!";
-  loadDistHistory();
+  loadDistHistory(); loadDash();
 };
 
 async function loadDistHistory(){
   const {data}=await sb.from("profit_distributions").select("*").order("distributed_at",{ascending:false}).limit(10);
-  $("distHistory").innerHTML=(data||[]).map(x=>`<div class="item"><b>${esc(x.period_start)} → ${esc(x.period_end)}</b><div class="muted">Net: ₹${Math.round(x.total_net_profit||0)} · Pool: ₹${Math.round(x.partner_pool||0)}</div></div>`).join("")||'<p class="muted" style="color:var(--muted)">No distributions yet.</p>';
+  $("distHistory").innerHTML=(data||[]).map(x=>`
+    <div class="item">
+      <div class="row"><b>${esc(x.period_start)} → ${esc(x.period_end)}</b>
+        <button class="btn alt sm" data-dist="${x.id}">View details</button>
+      </div>
+      <div class="muted">Net: ₹${Math.round(x.total_net_profit||0)} · Pool: ₹${Math.round(x.partner_pool||0)}</div>
+    </div>`).join("")||'<p class="muted">No distributions yet.</p>';
 }
-loadDistHistory();
+
+document.addEventListener("click",async ev=>{
+  const btn=ev.target.closest("[data-dist]"); if(!btn) return;
+  const distId=btn.dataset.dist;
+  const {data:shares}=await sb.from("driver_profit_share").select("*,drivers(name)").eq("distribution_id",distId);
+  $("modalTitle").textContent="Distribution details";
+  if(!shares||!shares.length){ $("modalContent").innerHTML='<p class="muted">No shares found.</p>'; }
+  else {
+    $("modalContent").innerHTML='<div class="card">'+shares.map(s=>`
+      <div class="item">
+        <div class="row"><b>${esc(s.drivers?.name||s.driver_id)}</b><b>₹${Math.round(s.amount||0)}</b></div>
+        <div class="muted">Weight: ${Number(s.weight||0).toFixed(2)} · ${s.is_retired?"Retired":"Active"}</div>
+      </div>`).join("")+"</div>";
+  }
+  $("distModal").classList.remove("hidden");
+});
+
+window.closeModal=()=>{ $("distModal").classList.add("hidden"); };
 </script></body></html>
