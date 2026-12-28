@@ -99,6 +99,7 @@ nav button.on{color:var(--navy);font-weight:800}
         <span class="badge-st" id="state">OFFLINE</span>
       </div>
       <button class="btn go" id="toggle">Go online</button>
+      <p class="err" id="homeErr"></p>
     </div>
 
     <div class="wallet-box">
@@ -149,10 +150,12 @@ nav button.on{color:var(--navy);font-weight:800}
 const sb = window.supabase.createClient("https://iuchsuysmxcxanlxycvm.supabase.co","sb_publishable_bYQcku5bX7Fk2XAEyNmUgQ_Tie1XzNu");
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let me=null, drv=null, timer=null, busy=false, histAt=0, map=null, signupMode=false;
+let me=null, drv=null, timer=null, busy=false, histAt=0, map=null, currentTripId=null, signupMode=false, rtChannel=null;
 const COMMISSION=0.18;
 
 function say(t){ $("authErr").textContent=t||""; }
+function sayHome(t){ const el=$("homeErr"); if(el) el.textContent=t||""; }
+
 function showV(id){
   ["viewAuth","viewStatus","viewHome","viewHistory","viewProfile"].forEach(v=>$(v).classList.toggle("active",v===id));
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===id));
@@ -194,14 +197,17 @@ $("authBtn").onclick=async()=>{
   if(error) say(error.message);
 };
 
-// SIGN OUT — fixed
 $("signOutBtn").onclick=()=>doSignOut();
 $("statusOut").onclick=()=>doSignOut();
 function doSignOut(){
   clearInterval(timer);
   timer=null;
+  if(rtChannel){ sb.removeChannel(rtChannel); rtChannel=null; }
+  sb.removeAllChannels();
   me=null;
   drv=null;
+  currentTripId=null;
+  if(map){ map.remove(); map=null; }
   sb.auth.signOut().finally(()=>{
     showState("viewAuth");
   });
@@ -209,6 +215,7 @@ function doSignOut(){
 
 async function init(){
   clearInterval(timer);
+  if(rtChannel){ sb.removeChannel(rtChannel); rtChannel=null; }
   const {data:{session}}=await sb.auth.getSession();
   me=session?session.user:null;
   if(!me){ showState("viewAuth"); return; }
@@ -232,7 +239,16 @@ async function init(){
   paintHeader();
   await paintPartner();
   refresh();
+
   timer=setInterval(()=>{ if(!document.hidden) refresh(); }, 5000);
+
+  rtChannel = sb.channel('pogoo-driver-bookings')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'bookings' },
+      () => { if (drv && drv.is_online) refresh(); }
+    )
+    .subscribe();
 }
 
 function paintHeader(){
@@ -245,12 +261,13 @@ function paintHeader(){
 }
 
 $("toggle").onclick=async()=>{
+  sayHome("");
+  $("toggle").disabled=true;
   const {data,error}=await sb.rpc("set_driver_online",{p_online:!drv.is_online});
-  if(error||!data){ say(error?error.message:"Could not change."); return; }
+  $("toggle").disabled=false;
+  if(error||!data){ sayHome(error?error.message:"Could not change status."); return; }
   drv.is_online=!drv.is_online; paintHeader(); refresh();
 };
-
-const NEXT={accepted:["at_pickup","Reached pickup"],at_pickup:["picked_up","Goods picked up"]};
 
 async function refresh(){
   if(busy||!drv) return; busy=true;
@@ -258,11 +275,13 @@ async function refresh(){
     const {data:trips}=await sb.from("bookings").select("*").eq("driver_id",me.id).in("status",["accepted","at_pickup","picked_up"]).order("created_at",{ascending:false}).limit(1);
     const trip=trips&&trips[0];
     await paintTrip(trip);
-    if(trip||!drv.is_online){ $("reqs").innerHTML=trip?"":'<div class="card"><p class="muted">Go online to receive requests.</p></div>'; }
+    if(trip||!drv.is_online){ $("reqs").innerHTML=trip?"":'<div class="card"><p class="muted">You are offline. Go online to receive requests.</p></div>'; }
     else await paintRequests();
     await paintStats();
     if(Date.now()-histAt>30000){ histAt=Date.now(); await paintHistory(); }
     await paintWallet();
+  } catch (e) {
+    console.warn("Refresh error:", e);
   } finally { busy=false; }
 }
 
@@ -270,40 +289,64 @@ const tel=(n,p)=>"<b>"+esc(n||"-")+"</b> "+(p?'<a class="tel" href="tel:'+esc(p)
 
 async function paintTrip(t){
   const box=$("trip");
-  if(!t){ box.innerHTML=""; return; }
+  if(!t){
+    currentTripId=null;
+    if(map){ map.remove(); map=null; }
+    box.innerHTML="";
+    return;
+  }
   const {data:c}=await sb.rpc("driver_trip_contact",{p_id:t.id});
   const who=c&&c[0]?c[0]:{};
   const b=t.quoted_fare||0, comm=Math.round(b*COMMISSION), net=b-comm;
+
   let action="";
-  if(NEXT[t.status]) action='<button class="btn go" data-act="step" data-id="'+esc(t.id)+'" data-to="'+NEXT[t.status][0]+'">'+NEXT[t.status][1]+"</button>";
-  else action='<div class="field"><label>FINAL FARE (₹)</label><input id="fare" type="number" value="'+(t.quoted_fare||"")+'"></div><label class="chk"><input type="checkbox" id="paid"> Payment received</label><button class="btn go" data-act="done" data-id="'+esc(t.id)+'">Mark delivered</button>';
+  if(t.status==="accepted"){
+    action='<button class="btn go" data-act="step" data-id="'+esc(t.id)+'" data-to="at_pickup">Reached pickup</button>';
+  } else if(t.status==="at_pickup"){
+    action='<div class="field"><label>PICKUP OTP (Customer-ൽ നിന്ന് വാങ്ങുക)</label><input id="pickupOtp" type="number" maxlength="4" placeholder="4-digit OTP"></div>'
+      +'<button class="btn go" data-act="verify_pickup" data-id="'+esc(t.id)+'">Verify Pickup OTP</button>';
+  } else {
+    action='<div class="field"><label>DROP OTP (Customer-ൽ നിന്ന് വാങ്ങുക)</label><input id="dropOtp" type="number" maxlength="4" placeholder="4-digit OTP"></div>'
+      +'<div class="field"><label>EXTRA CHARGE (₹, max 30% - optional)</label><input id="extraFare" type="number" value="0" placeholder="0"></div>'
+      +'<label class="chk"><input type="checkbox" id="paid" checked> Payment received</label>'
+      +'<button class="btn go" data-act="done_otp" data-id="'+esc(t.id)+'">Verify OTP & Mark delivered</button>';
+  }
 
-  box.innerHTML='<div class="card"><div class="row"><h2 style="margin:0;font-size:15px">Current trip</h2><span class="badge-st">'+esc(t.status.toUpperCase())+'</span></div>'
-    +'<div class="route" style="margin-top:8px">'+esc(t.pickup_text)+" → "+esc(t.drop_text)+"</div>"
-    +'<p class="muted">'+esc(t.vehicle_type)+(t.goods_note?" · "+esc(t.goods_note):"")+"</p>"
-    +'<div class="stats" style="margin:8px 0"><div><b>₹'+Math.round(b)+'</b><span>Fare</span></div><div><b>₹'+comm+'</b><span>Commission 18%</span></div><div><b>₹'+net+'</b><span>You earn</span></div></div>'
-    +'<div id="tripMap"></div>'
-    +'<div style="margin:8px 0;line-height:1.8">Pickup: '+tel(who.pickup_name,who.pickup_phone)+"<br>Drop: "+tel(who.drop_name,who.drop_phone)+"</div>"
-    +action+"</div>";
+  const mapEl = document.getElementById("tripMap");
+  if(currentTripId !== t.id || !mapEl){
+    currentTripId = t.id;
+    box.innerHTML='<div class="card"><div class="row"><h2 style="margin:0;font-size:15px">Current trip</h2><span class="badge-st">'+esc(t.status.toUpperCase())+'</span></div>'
+      +'<div class="route" style="margin-top:8px">'+esc(t.pickup_text)+" → "+esc(t.drop_text)+"</div>"
+      +'<p class="muted">'+esc(t.vehicle_type)+(t.goods_note?" · "+esc(t.goods_note):"")+"</p>"
+      +'<div class="stats" style="margin:8px 0"><div><b>₹'+Math.round(b)+'</b><span>Fare</span></div><div><b>₹'+comm+'</b><span>Commission 18%</span></div><div><b>₹'+net+'</b><span>You earn</span></div></div>'
+      +'<div id="tripMap"></div>'
+      +'<div style="margin:8px 0;line-height:1.8">Pickup: '+tel(who.pickup_name,who.pickup_phone)+"<br>Drop: "+tel(who.drop_name,who.drop_phone)+"</div>"
+      +'<div id="tripAction">'+action+"</div></div>";
 
-  if(t.pickup_lat&&t.drop_lat){
-    const p=[+t.pickup_lat,+t.pickup_lng], d=[+t.drop_lat,+t.drop_lng];
-    if(map) map.remove();
-    map=L.map("tripMap").setView(p,12);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
-    L.marker(p).addTo(map).bindPopup("Pickup");
-    L.marker(d).addTo(map).bindPopup("Drop");
-    L.polyline([p,d],{color:"#0a2a6e",weight:4}).addTo(map);
-    map.fitBounds([p,d],{padding:[30,30]});
+    if(t.pickup_lat&&t.drop_lat){
+      const p=[+t.pickup_lat,+t.pickup_lng], d=[+t.drop_lat,+t.drop_lng];
+      if(map) map.remove();
+      map=L.map("tripMap").setView(p,12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
+      L.marker(p).addTo(map).bindPopup("Pickup");
+      L.marker(d).addTo(map).bindPopup("Drop");
+      L.polyline([p,d],{color:"#0a2a6e",weight:4}).addTo(map);
+      map.fitBounds([p,d],{padding:[30,30]});
+    }
+  } else {
+    const actBox = document.getElementById("tripAction");
+    if(actBox) actBox.innerHTML = action;
+    const badge = box.querySelector(".badge-st");
+    if(badge) badge.textContent = t.status.toUpperCase();
   }
 }
 
 async function paintRequests(){
   const {data,error}=await sb.rpc("driver_open_requests");
-  if(error){ $("reqs").innerHTML='<div class="card"><p class="muted">'+esc(error.message)+"</p></div>"; return; }
+  if(error){ $("reqs").innerHTML='<div class="card"><p class="err">'+esc(error.message)+"</p></div>"; return; }
   const list=data||[];
   $("reqs").innerHTML='<div class="card"><h2 style="margin:0 0 8px;font-size:15px">New requests ('+list.length+")</h2>"
-    +(list.length?"":'<p class="muted">No requests now.</p>')
+    +(list.length?"":'<p class="muted">No requests right now.</p>')
     +list.map(r=>{ const b=r.quoted_fare||0, net=Math.round(b*(1-COMMISSION));
       return '<div class="trip"><div class="route">'+esc(r.pickup_text)+" → "+esc(r.drop_text)+"</div>"
       +'<p class="muted">'+esc(r.vehicle_type)+(r.goods_note?" · "+esc(r.goods_note):"")+"</p>"
@@ -355,14 +398,35 @@ async function paintPartner(){
 
 document.addEventListener("click",async ev=>{
   const el=ev.target.closest("[data-act]"); if(!el) return;
+  sayHome("");
   el.disabled=true;
   const id=el.dataset.id; let r;
-  if(el.dataset.act==="accept") r=await sb.rpc("accept_booking",{p_id:id});
-  else if(el.dataset.act==="step") r=await sb.rpc("advance_booking",{p_id:id,p_status:el.dataset.to});
-  else if(el.dataset.act==="done"){
-    const fare=parseFloat($("fare").value);
-    if(!(fare>0)){ el.disabled=false; return; }
-    r=await sb.rpc("complete_booking",{p_id:id,p_final:fare,p_paid:$("paid").checked});
+
+  if(el.dataset.act==="accept"){
+    r=await sb.rpc("accept_booking",{p_id:id});
+    if(!r.error && r.data===false){ sayHome("Already accepted by another driver."); el.disabled=false; await refresh(); return; }
+  }
+  else if(el.dataset.act==="step"){
+    r=await sb.rpc("advance_booking",{p_id:id,p_status:el.dataset.to});
+  }
+  else if(el.dataset.act==="verify_pickup"){
+    const otp=($("pickupOtp")?.value||"").trim();
+    if(otp.length!==4){ sayHome("Enter 4-digit Pickup OTP."); el.disabled=false; return; }
+    r=await sb.rpc("verify_pickup_otp",{p_id:id,p_otp:otp});
+    if(!r.error && r.data===false){ sayHome("Wrong Pickup OTP!"); el.disabled=false; return; }
+  }
+  else if(el.dataset.act==="done_otp"){
+    const otp=($("dropOtp")?.value||"").trim();
+    const extra=parseFloat($("extraFare")?.value||"0")||0;
+    if(otp.length!==4){ sayHome("Enter 4-digit Drop OTP."); el.disabled=false; return; }
+    r=await sb.rpc("complete_booking_otp",{p_id:id,p_otp:otp,p_extra_fare:extra,p_paid:$("paid").checked});
+    if(!r.error && r.data===false){ sayHome("Wrong Drop OTP or invalid trip!"); el.disabled=false; return; }
+  }
+
+  if(r && r.error){
+    sayHome("Error: "+r.error.message);
+    el.disabled=false;
+    return;
   }
   histAt=0; busy=false; await refresh();
 });
