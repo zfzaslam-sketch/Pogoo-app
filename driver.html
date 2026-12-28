@@ -51,10 +51,6 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 nav{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 0;flex-shrink:0}
 nav button{border:0;background:none;font:inherit;font-size:10.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
 nav button.on{color:var(--navy);font-weight:800}
-details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px}
-summary{font-weight:800;cursor:pointer;color:var(--navy)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px}
-.modal-box{background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%}
 .status-box{padding:14px;border-radius:14px;text-align:center;margin-top:10px}
 .status-pending{background:#fff7ef;border:2px solid #ffb97a;color:#8a4b00}
 .status-rejected{background:#fdecea;border:2px solid #e74c3c;color:#922b21}
@@ -81,9 +77,6 @@ summary{font-weight:800;cursor:pointer;color:var(--navy)}
         </div>
         <div class="field"><label>VEHICLE NUMBER</label><input id="vn" type="text" placeholder="KL-01-AB-1234"></div>
         <div class="field"><label>CITY</label><select id="ct"><option value="">Loading cities…</option></select></div>
-        <div class="field"><label>DRIVING LICENCE</label><input id="docLic" type="file" accept="image/*"></div>
-        <div class="field"><label>RC BOOK</label><input id="docRc" type="file" accept="image/*"></div>
-        <div class="field"><label>INSURANCE</label><input id="docIns" type="file" accept="image/*"></div>
       </div>
       <button class="btn" id="authBtn">Sign in</button>
       <p class="err" id="authErr"></p>
@@ -138,15 +131,6 @@ summary{font-weight:800;cursor:pointer;color:var(--navy)}
       <div id="partnerContent"></div>
     </div>
     <div class="card">
-      <h3 style="margin:0 0 6px;font-size:15px">Documents</h3>
-      <p class="muted">Upload / update your documents</p>
-      <div class="field"><label>Driving Licence</label><input id="upLic" type="file" accept="image/*"></div>
-      <div class="field"><label>RC Book</label><input id="upRc" type="file" accept="image/*"></div>
-      <div class="field"><label>Insurance</label><input id="upIns" type="file" accept="image/*"></div>
-      <button class="btn go" id="uploadDocsBtn">Upload Documents</button>
-      <p class="err" id="docMsg"></p>
-    </div>
-    <div class="card">
       <p class="muted" id="profileEmail">-</p>
       <button class="btn alt" id="signOutBtn">Sign out</button>
     </div>
@@ -178,21 +162,12 @@ function showState(id){ showV(id); $("bottomNav").classList.toggle("hidden", id=
 
 async function loadCities(){
   const {data,error}=await sb.from("cities").select("id,name").eq("is_active",true).order("name");
-  if(error||!data){ $("ct").innerHTML='<option value="">Failed to load</option>'; return; }
+  if(error||!data){ $("ct").innerHTML='<option value="">Failed</option>'; return; }
   $("ct").innerHTML='<option value="">Select city…</option>'+data.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
 }
 
 $("tabSignIn").onclick=()=>{signupMode=false;$("tabSignIn").classList.add("on");$("tabSignUp").classList.remove("on");$("authTitle").textContent="Driver sign in";$("authBtn").textContent="Sign in";$("signupFields").hidden=true;say("");};
 $("tabSignUp").onclick=()=>{signupMode=true;$("tabSignUp").classList.add("on");$("tabSignIn").classList.remove("on");$("authTitle").textContent="Create driver account";$("authBtn").textContent="Create account";$("signupFields").hidden=false;say("");};
-
-async function uploadDoc(file, uid, type){
-  if(!file) return;
-  const path = `${uid}/${type}_${Date.now()}.jpg`;
-  const { error } = await sb.storage.from("driver-docs").upload(path, file);
-  if(error) throw error;
-  const { data } = sb.storage.from("driver-docs").getPublicUrl(path);
-  await sb.from("driver_documents").insert({driver_id: uid, doc_type: type, file_url: data.publicUrl});
-}
 
 $("authBtn").onclick=async()=>{
   say("");
@@ -208,13 +183,8 @@ $("authBtn").onclick=async()=>{
     const {error:e2} = await sb.from("drivers").insert({id:data.user.id,name:nm,phone:ph,city_id:ct,status:"pending",vehicle_type:vt,vehicle_number:vn,is_online:false});
     if(e2){ $("authBtn").disabled=false; say("Could not save: "+e2.message); return; }
     await sb.from("driver_partners").insert({driver_id:data.user.id});
-    try{
-      await uploadDoc($("docLic").files[0], data.user.id, "license");
-      await uploadDoc($("docRc").files[0], data.user.id, "rc");
-      await uploadDoc($("docIns").files[0], data.user.id, "insurance");
-    }catch(e){ console.warn(e.message); }
     $("authBtn").disabled=false;
-    say("✅ Account created! Wait for POGOO approval, then sign in.");
+    say("✅ Account created! Wait for approval.");
     signupMode=false; $("signupFields").hidden=true; $("authTitle").textContent="Driver sign in"; $("authBtn").textContent="Sign in";
     await sb.auth.signOut();
     return;
@@ -224,8 +194,18 @@ $("authBtn").onclick=async()=>{
   if(error) say(error.message);
 };
 
-$("signOutBtn").onclick=async()=>{ clearInterval(timer); await sb.auth.signOut(); location.reload(); };
-$("statusOut").onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
+// SIGN OUT — fixed
+$("signOutBtn").onclick=()=>doSignOut();
+$("statusOut").onclick=()=>doSignOut();
+function doSignOut(){
+  clearInterval(timer);
+  timer=null;
+  me=null;
+  drv=null;
+  sb.auth.signOut().finally(()=>{
+    showState("viewAuth");
+  });
+}
 
 async function init(){
   clearInterval(timer);
@@ -234,17 +214,17 @@ async function init(){
   if(!me){ showState("viewAuth"); return; }
   $("profileEmail").textContent=me.email||"-";
   const {data,error}=await sb.from("drivers").select("*").eq("id",me.id).maybeSingle();
-  if(error){ say("Could not load account: "+error.message); showState("viewAuth"); return; }
+  if(error){ say("Could not load: "+error.message); showState("viewAuth"); return; }
   if(!data){
-    $("statusContent").innerHTML='<div class="status-box status-pending"><h3>⏳ Account not found</h3><p>This is not a driver account yet. Please contact POGOO.</p></div>';
+    $("statusContent").innerHTML='<div class="status-box status-pending"><h3>⏳ Account not found</h3><p>Contact POGOO.</p></div>';
     showState("viewStatus"); return;
   }
   if(data.status==="pending"){
-    $("statusContent").innerHTML='<div class="status-box status-pending"><h3>⏳ Waiting for Approval</h3><p>Your account is pending. POGOO admin will verify your details and approve soon.</p><p class="muted">You will be able to go online once approved.</p></div>';
+    $("statusContent").innerHTML='<div class="status-box status-pending"><h3>⏳ Waiting for Approval</h3><p>Your account is pending approval.</p></div>';
     showState("viewStatus"); return;
   }
   if(data.status!=="approved"){
-    $("statusContent").innerHTML='<div class="status-box status-rejected"><h3>❌ Account '+esc(data.status)+'</h3><p>Please contact POGOO admin.</p></div>';
+    $("statusContent").innerHTML='<div class="status-box status-rejected"><h3>❌ Account '+esc(data.status)+'</h3><p>Contact POGOO admin.</p></div>';
     showState("viewStatus"); return;
   }
   drv=data;
@@ -266,7 +246,7 @@ function paintHeader(){
 
 $("toggle").onclick=async()=>{
   const {data,error}=await sb.rpc("set_driver_online",{p_online:!drv.is_online});
-  if(error||!data){ say(error?error.message:"Could not change status."); return; }
+  if(error||!data){ say(error?error.message:"Could not change."); return; }
   drv.is_online=!drv.is_online; paintHeader(); refresh();
 };
 
@@ -291,8 +271,7 @@ const tel=(n,p)=>"<b>"+esc(n||"-")+"</b> "+(p?'<a class="tel" href="tel:'+esc(p)
 async function paintTrip(t){
   const box=$("trip");
   if(!t){ box.innerHTML=""; return; }
-  const {data:c,error:ce}=await sb.rpc("driver_trip_contact",{p_id:t.id});
-  if(ce) say("Contact error: "+ce.message);
+  const {data:c}=await sb.rpc("driver_trip_contact",{p_id:t.id});
   const who=c&&c[0]?c[0]:{};
   const b=t.quoted_fare||0, comm=Math.round(b*COMMISSION), net=b-comm;
   let action="";
@@ -301,7 +280,7 @@ async function paintTrip(t){
 
   box.innerHTML='<div class="card"><div class="row"><h2 style="margin:0;font-size:15px">Current trip</h2><span class="badge-st">'+esc(t.status.toUpperCase())+'</span></div>'
     +'<div class="route" style="margin-top:8px">'+esc(t.pickup_text)+" → "+esc(t.drop_text)+"</div>"
-    +'<p class="muted">'+esc(t.vehicle_type)+(t.goods_note?" · "+esc(t.goods_note):"")+(t.quoted_fare?" · Fare ₹"+Math.round(t.quoted_fare):"")+"</p>"
+    +'<p class="muted">'+esc(t.vehicle_type)+(t.goods_note?" · "+esc(t.goods_note):"")+"</p>"
     +'<div class="stats" style="margin:8px 0"><div><b>₹'+Math.round(b)+'</b><span>Fare</span></div><div><b>₹'+comm+'</b><span>Commission 18%</span></div><div><b>₹'+net+'</b><span>You earn</span></div></div>'
     +'<div id="tripMap"></div>'
     +'<div style="margin:8px 0;line-height:1.8">Pickup: '+tel(who.pickup_name,who.pickup_phone)+"<br>Drop: "+tel(who.drop_name,who.drop_phone)+"</div>"
@@ -324,10 +303,10 @@ async function paintRequests(){
   if(error){ $("reqs").innerHTML='<div class="card"><p class="muted">'+esc(error.message)+"</p></div>"; return; }
   const list=data||[];
   $("reqs").innerHTML='<div class="card"><h2 style="margin:0 0 8px;font-size:15px">New requests ('+list.length+")</h2>"
-    +(list.length?"":'<p class="muted">No requests now. Checking every 5 seconds.</p>')
+    +(list.length?"":'<p class="muted">No requests now.</p>')
     +list.map(r=>{ const b=r.quoted_fare||0, net=Math.round(b*(1-COMMISSION));
       return '<div class="trip"><div class="route">'+esc(r.pickup_text)+" → "+esc(r.drop_text)+"</div>"
-      +'<p class="muted">'+esc(r.vehicle_type)+(r.goods_note?" · "+esc(r.goods_note):"")+(r.quoted_fare?" · Fare ₹"+Math.round(r.quoted_fare):"")+"</p>"
+      +'<p class="muted">'+esc(r.vehicle_type)+(r.goods_note?" · "+esc(r.goods_note):"")+"</p>"
       +'<p class="ok">You earn <b>₹'+net+'</b> (after 18% commission)</p>'
       +'<button class="btn go" data-act="accept" data-id="'+esc(r.id)+'">Accept</button></div>';}).join("")+"</div>";
 }
@@ -337,8 +316,7 @@ async function paintStats(){
   const {data:b}=await sb.from("bookings").select("final_fare").eq("driver_id",me.id).eq("status","delivered").gte("delivered_at",d.toISOString());
   const {data:l}=await sb.from("commission_ledger").select("commission_amount").eq("driver_id",me.id).eq("settled",false);
   const sum=(a,k)=>(a||[]).reduce((s,x)=>s+Number(x[k]||0),0);
-  const total=sum(b,"final_fare");
-  const comm=sum(l,"commission_amount");
+  const total=sum(b,"final_fare"), comm=sum(l,"commission_amount");
   $("s1").textContent=(b||[]).length;
   $("s2").textContent="₹"+Math.round(total);
   $("s3").textContent="₹"+Math.round(comm);
@@ -352,24 +330,21 @@ async function paintWallet(){
 }
 
 async function paintHistory(){
-  const {data,error}=await sb.from("bookings").select("id,pickup_text,drop_text,vehicle_type,status,final_fare,payment_received,created_at,delivered_at").eq("driver_id",me.id).in("status",["delivered","cancelled"]).order("created_at",{ascending:false}).limit(30);
-  if(error){ $("hist").innerHTML='<div class="card"><p class="muted">'+esc(error.message)+"</p></div>"; return; }
+  const {data}=await sb.from("bookings").select("id,pickup_text,drop_text,vehicle_type,status,final_fare,created_at").eq("driver_id",me.id).in("status",["delivered","cancelled"]).order("created_at",{ascending:false}).limit(30);
   const rows=data||[];
-  const fmt=t=>t?new Date(t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"-";
   $("hist").innerHTML='<div class="card">'+(rows.length?rows.map(r=>{
     const b=r.final_fare||0, comm=Math.round(b*COMMISSION);
     return '<div class="trip"><div class="row"><b>'+esc(r.pickup_text)+" → "+esc(r.drop_text)+'</b><span class="badge-st'+(r.status==="delivered"?" on":" off")+'">'+(r.status==="delivered"?"DELIVERED":"CANCELLED")+'</span></div>'
-      +'<div class="muted">'+esc(r.vehicle_type)+' · '+esc(fmt(r.created_at))+'</div>'
-      +'<div class="muted">Fare ₹'+Math.round(b)+' · Commission ₹'+comm+' · <b>Net ₹'+Math.round(b-comm)+'</b></div></div>';
+      +'<div class="muted">'+esc(r.vehicle_type)+'</div>'
+      +'<div class="muted">Fare ₹'+Math.round(b)+' · Comm ₹'+comm+' · <b>Net ₹'+Math.round(b-comm)+'</b></div></div>';
   }).join(""):'<p class="muted">No trips yet.</p>')+"</div>";
 }
 
 async function paintPartner(){
   const {data:p}=await sb.from("driver_partners").select("*").eq("driver_id",me.id).maybeSingle();
-  if(!p){ $("partnerContent").innerHTML='<p class="muted">Not enrolled yet. Contact POGOO.</p>'; return; }
+  if(!p){ $("partnerContent").innerHTML='<p class="muted">Not enrolled. Contact POGOO.</p>'; return; }
   if(p.is_partner){
-    const yrs=p.partner_since?((Date.now()-new Date(p.partner_since))/(1000*60*60*24*365)).toFixed(1):"0";
-    $("partnerContent").innerHTML='<p class="ok" style="font-size:14px">✅ You are a Profit Partner!</p><p class="muted">Tenure: <b>'+yrs+' years</b></p><p class="muted">Total trips: <b>'+(p.total_trips||0)+'</b></p><p class="muted">Total earnings: <b>₹'+Number(p.total_amount||0).toLocaleString('en-IN')+'</b></p>';
+    $("partnerContent").innerHTML='<p class="ok">✅ You are a Profit Partner!</p><p class="muted">Total trips: '+(p.total_trips||0)+'</p><p class="muted">Total earnings: ₹'+Number(p.total_amount||0).toLocaleString('en-IN')+'</p>';
   } else {
     const j=p.joined_at?new Date(p.joined_at):new Date();
     const yrsLeft=Math.max(0,5-(Date.now()-j.getTime())/(1000*60*60*24*365)).toFixed(1);
@@ -380,34 +355,22 @@ async function paintPartner(){
 
 document.addEventListener("click",async ev=>{
   const el=ev.target.closest("[data-act]"); if(!el) return;
-  el.disabled=true; say("");
+  el.disabled=true;
   const id=el.dataset.id; let r;
-  if(el.dataset.act==="accept"){
-    r=await sb.rpc("accept_booking",{p_id:id});
-    if(!r.error&&!r.data) say("Another driver took it.");
-  } else if(el.dataset.act==="step"){
-    r=await sb.rpc("advance_booking",{p_id:id,p_status:el.dataset.to});
-  } else if(el.dataset.act==="done"){
+  if(el.dataset.act==="accept") r=await sb.rpc("accept_booking",{p_id:id});
+  else if(el.dataset.act==="step") r=await sb.rpc("advance_booking",{p_id:id,p_status:el.dataset.to});
+  else if(el.dataset.act==="done"){
     const fare=parseFloat($("fare").value);
-    if(!(fare>0)){ say("Enter final fare."); el.disabled=false; return; }
+    if(!(fare>0)){ el.disabled=false; return; }
     r=await sb.rpc("complete_booking",{p_id:id,p_final:fare,p_paid:$("paid").checked});
-    if(!r.error&&r.data) say("Trip completed!");
   }
-  if(r&&r.error) say(r.error.message);
   histAt=0; busy=false; await refresh();
 });
 
-$("uploadDocsBtn").onclick=async()=>{
-  $("docMsg").textContent="Uploading…";
-  try{
-    await uploadDoc($("upLic").files[0], me.id, "license");
-    await uploadDoc($("upRc").files[0], me.id, "rc");
-    await uploadDoc($("upIns").files[0], me.id, "insurance");
-    $("docMsg").textContent="✅ Documents uploaded";
-  }catch(e){ $("docMsg").textContent="Error: "+e.message; }
-};
-
-sb.auth.onAuthStateChange(()=>setTimeout(init,0));
+sb.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){ me=null; drv=null; showState("viewAuth"); return; }
+  setTimeout(init,0);
+});
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showV(b.dataset.view));
 loadCities();
 init();
