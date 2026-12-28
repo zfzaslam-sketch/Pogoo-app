@@ -1,75 +1,143 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>POGOO Admin</title>
 <meta name="theme-color" content="#0a2a6e">
 <style>
-:root{--navy:#0a2a6e;--orange:#f56a00;--orange-dk:#b84a00;--green:#0b9a5a;--muted:#5b6785;--bg:#f1f4fa;--line:#d8dfec;--red:#c0392b}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--navy)}
-.wrap{max-width:600px;margin:auto;min-height:100vh;background:var(--bg)}
-.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;border-bottom:4px solid var(--orange)}
-.word{font-size:24px;line-height:1;font-weight:900;font-style:italic}.po{color:var(--orange)}.goo{color:var(--green)}
-.tag{font-size:10px;font-weight:800;background:var(--red);color:#fff;border-radius:20px;padding:3px 10px;margin-left:8px}
-.link{background:none;border:0;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;padding:6px}
-main{padding:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-h2{font-size:15px;margin:0 0 8px}
-.field{margin:10px 0 0}.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px}
-input[type=text],input[type=email],input[type=password],input[type=number]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--navy);background:#fff}
-.btn{width:100%;border:0;background:var(--navy);color:#fff;padding:13px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px}
-.btn.go{background:var(--green)}.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}.btn.danger{background:var(--red)}
-.btn:disabled{opacity:.5}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#eaeef7;border-radius:11px;padding:3px;margin-bottom:12px}
-.tabs button{border:0;background:transparent;padding:8px 4px;border-radius:9px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;font-size:12px}
-.tabs button.on{background:#fff;color:var(--navy)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.muted{color:var(--muted);font-size:12.5px}
-.badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:800;background:#fff1e3;color:var(--orange-dk)}
-.badge.on{background:#dff5ea;color:#066b3d}
-.badge.pending{background:#fff7ef;color:var(--orange-dk)}
-.badge.off{background:#eceff5;color:var(--muted)}
-.item{border-top:1px solid var(--line);padding:10px 0}
-.item:first-of-type{border-top:0}
-.msg{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fff7ef;border:1px solid #ffd9b8;font-size:13px;display:none}
+:root{--po:#f56a00;--goo:#0b9a5a;--navy:#0a2a6e;--bg:#f4f6fb;--line:#d8dfec;--muted:#5b6785;--white:#fff;--red:#c0392b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);font:14px/1.4 system-ui,-apple-system,Roboto,sans-serif;color:var(--navy);overflow:hidden}
+.app{max-width:480px;margin:auto;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--navy);color:#fff;flex-shrink:0}
+.logo{font-size:22px;font-weight:900;font-style:italic}.logo .po{color:var(--po)}.logo .goo{color:#2ecc71}
+.badge{font-size:10px;font-weight:800;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:20px}
+.view{display:none;flex:1;overflow-y:auto;flex-direction:column}
+.view.active{display:flex}
+.hidden{display:none!important}
+.auth-wrap{padding:20px;margin:auto;width:100%;max-width:400px}
+.auth-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,.05)}
+.field{margin-top:10px}.field label{display:block;font-size:10px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fafbfc;outline:none}
+.btn{width:100%;border:0;background:var(--navy);color:#fff;padding:12px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px}
+.btn.go{background:var(--goo)}.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.danger{background:var(--red)}
+.btn.sm{padding:8px 10px;font-size:12px;border-radius:8px;margin-top:0;width:auto}
+.err{color:var(--red);font-size:12px;margin-top:6px;text-align:center;font-weight:700}
+.pad{padding:12px;display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);border:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge-st{font-size:10px;font-weight:800;padding:3px 8px;border-radius:12px;background:#fff1e3;color:#b84a00}
+.badge-st.on{background:#dff5ea;color:#066b3d}
+.badge-st.off{background:#eceff5;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#eaeef7;border-radius:10px;padding:4px;margin:12px 0}
+.tabs button{border:0;background:none;padding:8px 4px;border-radius:8px;font:inherit;font-weight:700;font-size:11.5px;color:var(--muted);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.stats div{background:var(--bg);border-radius:12px;padding:10px 4px}.stats b{display:block;font-size:17px}.stats span{font-size:11px;color:var(--muted)}
-.act-row{display:flex;gap:8px;margin-top:8px}
-.act-row .btn{margin-top:0;padding:9px;font-size:13px}
+.stats div{background:#f4f6fb;border-radius:10px;padding:8px 4px}
+.stats b{display:block;font-size:15px}
+.stats span{font-size:10.5px;color:var(--muted)}
+.item{border-top:1px solid var(--line);padding:10px 0}.item:first-of-type{border-top:0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 0;flex-shrink:0}
+nav button{border:0;background:none;font:inherit;font-size:10.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button.on{color:var(--navy);font-weight:800}
+.wallet-box{background:linear-gradient(135deg,var(--navy),#1e4bb8);color:#fff;border-radius:16px;padding:16px}
+.wallet-box h3{margin:0 0 4px;font-size:13px;opacity:.8}
+.wallet-box .big{font-size:26px;font-weight:900}
 </style></head>
-<body><div class="wrap">
-<div class="top"><div class="word"><span class="po">PO</span><span class="goo">GOO</span><span class="tag">ADMIN</span></div><button class="link" id="out" hidden>Sign out</button></div>
-<main>
-<div class="msg" id="msg"></div>
+<body><div class="app">
+<header>
+  <div class="logo"><span class="po">PO</span><span class="goo">GOO</span></div>
+  <span class="badge">🛡️ ADMIN</span>
+</header>
 
-<div id="login" class="card" hidden>
-<h2>Admin sign in</h2>
-<div class="field"><label for="em">EMAIL</label><input id="em" type="email"></div>
-<div class="field"><label for="pw">PASSWORD</label><input id="pw" type="password"></div>
-<button class="btn" id="go">Sign in</button>
-<p class="muted">Admin accounts only.</p>
+<div id="viewAuth" class="view active">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2 style="margin:0 0 4px;font-size:19px">Admin sign in</h2>
+      <div class="field"><label>EMAIL</label><input id="em" type="email" placeholder="admin@pogoo.in"></div>
+      <div class="field"><label>PASSWORD</label><input id="pw" type="password" placeholder="••••••••"></div>
+      <button class="btn" id="go">Sign in</button>
+      <p class="err" id="authErr"></p>
+    </div>
+  </div>
 </div>
 
-<div id="app" hidden>
-<div class="tabs">
-  <button id="tabPending" class="on" data-tab="pending">Pending</button>
-  <button id="tabDrivers" data-tab="drivers">Drivers</button>
-  <button id="tabBookings" data-tab="bookings">Bookings</button>
-  <button id="tabProfit" data-tab="profit">Profit</button>
+<div id="viewDash" class="view">
+  <div class="pad">
+    <div class="wallet-box">
+      <h3>POGOO REVENUE (COMMISSION)</h3>
+      <div class="big" id="totalRev">₹0</div>
+      <div style="font-size:11px;opacity:.8;margin-top:4px">From delivered trips (18%)</div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div><b id="cntDrivers">0</b><span>Drivers</span></div>
+        <div><b id="cntBookings">0</b><span>Bookings</span></div>
+        <div><b id="cntPartners">0</b><span>Partners</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px">Quick actions</h3>
+      <button class="btn go" id="btnPending">Approve pending drivers</button>
+      <button class="btn alt" id="btnProfit">Run profit distribution</button>
+    </div>
+  </div>
 </div>
-<div id="content"></div>
+
+<div id="viewDrivers" class="view">
+  <div class="pad">
+    <div class="tabs" id="driverTabs">
+      <button data-tab="pending" class="on">Pending</button>
+      <button data-tab="approved">Approved</button>
+      <button data-tab="all">All</button>
+      <button data-tab="partner">Partners</button>
+    </div>
+    <div id="driversList"></div>
+  </div>
 </div>
-</main></div>
+
+<div id="viewBookings" class="view">
+  <div class="pad"><h3 style="margin:0">Bookings</h3><div id="bookingsList"></div></div>
+</div>
+
+<div id="viewProfit" class="view">
+  <div class="pad">
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px">Profit distribution</h3>
+      <div class="field"><label>PERIOD START</label><input id="pStart" type="date"></div>
+      <div class="field"><label>PERIOD END</label><input id="pEnd" type="date"></div>
+      <div class="field"><label>NET PROFIT (₹)</label><input id="pProfit" type="number" placeholder="e.g. 1000000"></div>
+      <button class="btn go" id="runDist">Run distribution</button>
+      <p class="err" id="distMsg"></p>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px">History</h3>
+      <div id="distHistory"></div>
+    </div>
+  </div>
+</div>
+
+<nav id="bottomNav" class="hidden">
+  <button data-view="viewDash" class="on"><span style="font-size:17px">📊</span>Dashboard</button>
+  <button data-view="viewDrivers"><span style="font-size:17px">👥</span>Drivers</button>
+  <button data-view="viewBookings"><span style="font-size:17px">📋</span>Bookings</button>
+  <button data-view="viewProfit"><span style="font-size:17px">💰</span>Profit</button>
+</nav>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script>
 const sb = window.supabase.createClient("https://iuchsuysmxcxanlxycvm.supabase.co","sb_publishable_bYQcku5bX7Fk2XAEyNmUgQ_Tie1XzNu");
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let me=null, admin=null, currentTab="pending";
+let me=null, admin=null;
 
-function say(t){ const m=$("msg"); m.textContent=t||""; m.style.display=t?"block":"none"; }
-function show(w){ $("login").hidden=w!=="login"; $("app").hidden=w!=="app"; $("out").hidden=w==="login"; }
+function say(t){ $("authErr").textContent=t||""; }
+function showV(id){
+  ["viewAuth","viewDash","viewDrivers","viewBookings","viewProfit"].forEach(v=>$(v).classList.toggle("active",v===id));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===id));
+  $("bottomNav").classList.toggle("hidden", id==="viewAuth");
+}
 
 sb.auth.onAuthStateChange(()=>setTimeout(init,0));
 $("go").onclick=async()=>{
@@ -77,120 +145,105 @@ $("go").onclick=async()=>{
   const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
   if(error) say(error.message);
 };
-$("out").onclick=async()=>{ await sb.auth.signOut(); };
 
 async function init(){
   const {data:{session}}=await sb.auth.getSession();
   me=session?session.user:null;
-  if(!me){ show("login"); return; }
+  if(!me){ showV("viewAuth"); return; }
   const {data,error}=await sb.from("admins").select("*").eq("id",me.id).maybeSingle();
-  if(error||!data){ say("Not an admin account."); show("login"); $("out").hidden=false; return; }
-  admin=data; show("app"); say("");
-  loadTab(currentTab);
+  if(error||!data){ say("Not an admin account"); showV("viewAuth"); return; }
+  admin=data;
+  showV("viewDash");
+  loadDash();
 }
 
-document.querySelectorAll(".tabs button").forEach(b=>{
+async function loadDash(){
+  const {data:drivers}=await sb.from("drivers").select("id,status");
+  const {data:bookings}=await sb.from("bookings").select("id,status,final_fare");
+  const {data:partners}=await sb.from("driver_partners").select("driver_id").eq("is_partner",true);
+  const {data:ledger}=await sb.from("commission_ledger").select("commission_amount");
+  $("cntDrivers").textContent=(drivers||[]).length;
+  $("cntBookings").textContent=(bookings||[]).length;
+  $("cntPartners").textContent=(partners||[]).length;
+  const rev=(ledger||[]).reduce((s,x)=>s+Number(x.commission_amount||0),0);
+  $("totalRev").textContent="₹"+Math.round(rev).toLocaleString('en-IN');
+}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showV(b.dataset.view));
+$("btnPending").onclick=()=>{ showV("viewDrivers"); document.querySelector('[data-tab="pending"]').click(); };
+$("btnProfit").onclick=()=>showV("viewProfit");
+
+// Driver tabs
+let driverTab="pending";
+document.querySelectorAll("#driverTabs button").forEach(b=>{
   b.onclick=()=>{
-    document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));
+    driverTab=b.dataset.tab;
+    document.querySelectorAll("#driverTabs button").forEach(x=>x.classList.remove("on"));
     b.classList.add("on");
-    currentTab=b.dataset.tab;
-    loadTab(currentTab);
+    loadDrivers();
   };
 });
 
-async function loadTab(tab){
-  const c=$("content");
-  c.innerHTML='<div class="card"><p class="muted">Loading…</p></div>';
-  if(tab==="pending") await paintPending();
-  else if(tab==="drivers") await paintDrivers();
-  else if(tab==="bookings") await paintBookings();
-  else if(tab==="profit") await paintProfit();
-}
-
-// ===== PENDING DRIVERS =====
-async function paintPending(){
-  const {data,error}=await sb.from("drivers").select("*,cities(name)").eq("status","pending").order("created_at",{ascending:false});
-  const c=$("content");
-  if(error){ c.innerHTML=`<div class="card"><p class="muted">${esc(error.message)}</p></div>`; return; }
-  if(!data||!data.length){ c.innerHTML='<div class="card"><p class="muted">No pending drivers.</p></div>'; return; }
-  c.innerHTML='<div class="card"><h2>Pending approval ('+data.length+')</h2>'+
-    data.map(d=>`<div class="item">
-      <b>${esc(d.name||"-")}</b>
+async function loadDrivers(){
+  const sel="*,cities(name)";
+  let q=sb.from("drivers").select(sel).order("created_at",{ascending:false}).limit(100);
+  if(driverTab==="pending") q=q.eq("status","pending");
+  if(driverTab==="approved") q=q.eq("status","approved");
+  if(driverTab==="partner") q=q.eq("is_partner",true);
+  const {data,error}=await q;
+  if(error){ $("driversList").innerHTML='<div class="card"><p class="err">'+esc(error.message)+"</p></div>"; return; }
+  if(!data||!data.length){ $("driversList").innerHTML='<div class="card"><p class="muted" style="color:var(--muted)">No drivers found.</p></div>'; return; }
+  $("driversList").innerHTML='<div class="card">'+data.map(d=>`
+    <div class="item">
+      <div class="row"><b>${esc(d.name||"-")}</b><span class="badge-st ${d.status==='approved'?'on':(d.status==='pending'?'':'off')}">${esc(d.status.toUpperCase())}</span></div>
       <div class="muted">${esc(d.phone||"-")} · ${esc(d.vehicle_type)} · ${esc(d.vehicle_number||"-")} · ${esc(d.cities?.name||"-")}</div>
-      <div class="act-row">
-        <button class="btn go" data-approve="${esc(d.id)}">Approve</button>
-        <button class="btn danger" data-reject="${esc(d.id)}">Reject</button>
+      <div class="muted">${d.completed_trips||0} trips · ₹${Math.round(d.total_earned||0)} earned</div>
+      <div style="display:flex;gap:6px;margin-top:6px">
+        ${d.status==="pending"?`<button class="btn go sm" data-approve="${d.id}">Approve</button><button class="btn danger sm" data-reject="${d.id}">Reject</button>`:""}
+        ${d.status==="approved"?`<button class="btn danger sm" data-suspend="${d.id}">Suspend</button>`:""}
       </div>
     </div>`).join("")+"</div>";
 }
+loadDrivers();
 
-// ===== ALL DRIVERS =====
-async function paintDrivers(){
-  const {data,error}=await sb.from("drivers").select("*,cities(name)").order("created_at",{ascending:false}).limit(100);
-  const c=$("content");
-  if(error){ c.innerHTML=`<div class="card"><p class="muted">${esc(error.message)}</p></div>`; return; }
-  if(!data||!data.length){ c.innerHTML='<div class="card"><p class="muted">No drivers yet.</p></div>'; return; }
-  const online=data.filter(d=>d.is_online).length;
-  c.innerHTML='<div class="card"><h2>All drivers ('+data.length+')</h2><p class="muted">'+online+' online now</p>'+
-    data.map(d=>`<div class="item">
-      <div class="row"><div><b>${esc(d.name||"-")}</b><div class="muted">${esc(d.vehicle_type)} · ${esc(d.vehicle_number||"-")} · ${esc(d.cities?.name||"-")}</div></div>
-      <span class="badge ${d.status==='approved'?'on':(d.status==='pending'?'pending':'off')}">${esc(d.status.toUpperCase())}</span></div>
-      <div class="muted">${esc(d.phone||"-")} · ${d.completed_trips||0} trips · ₹${Math.round(d.total_earned||0)}</div>
-    </div>`).join("")+"</div>";
-}
-
-// ===== ALL BOOKINGS =====
-async function paintBookings(){
-  const {data,error}=await sb.from("bookings").select("*,cities(name)").order("created_at",{ascending:false}).limit(50);
-  const c=$("content");
-  if(error){ c.innerHTML=`<div class="card"><p class="muted">${esc(error.message)}</p></div>`; return; }
-  if(!data||!data.length){ c.innerHTML='<div class="card"><p class="muted">No bookings yet.</p></div>'; return; }
-  c.innerHTML='<div class="card"><h2>Recent bookings ('+data.length+')</h2>'+
-    data.map(b=>`<div class="item">
-      <div class="row"><div><b>${esc(b.pickup_text)} → ${esc(b.drop_text)}</b><div class="muted">${esc(b.vehicle_type)} · ${esc(b.cities?.name||"-")} · ₹${Math.round(b.final_fare||b.quoted_fare||0)}</div></div>
-      <span class="badge">${esc(b.status.toUpperCase())}</span></div>
-    </div>`).join("")+"</div>";
-}
-
-// ===== PROFIT DISTRIBUTION =====
-async function paintProfit(){
-  const c=$("content");
-  const {data:partners}=await sb.from("driver_partners").select("*,drivers(name)").eq("is_partner",true);
-  const {data:dist}=await sb.from("profit_distributions").select("*").order("distributed_at",{ascending:false}).limit(10);
-  c.innerHTML=`
-    <div class="card"><h2>Profit distribution</h2>
-      <p class="muted">Partners: ${(partners||[]).length}</p>
-      <div class="field"><label>PERIOD START</label><input id="pStart" type="date"></div>
-      <div class="field"><label>PERIOD END</label><input id="pEnd" type="date"></div>
-      <div class="field"><label>NET PROFIT (₹)</label><input id="pProfit" type="number" placeholder="e.g. 1000000"></div>
-      <button class="btn go" id="runDist">Run distribution</button>
-      <p class="muted" id="distMsg"></p>
-    </div>
-    <div class="card"><h2>History</h2>
-      ${(dist||[]).map(x=>`<div class="item"><b>${esc(x.period_start)} → ${esc(x.period_end)}</b><div class="muted">Net: ₹${Math.round(x.total_net_profit||0)} · Pool: ₹${Math.round(x.partner_pool||0)}</div></div>`).join("")||'<p class="muted">No distributions yet.</p>'}
-    </div>`;
-
-  $("runDist").onclick=async()=>{
-    const s=$("pStart").value, e=$("pEnd").value, p=parseFloat($("pProfit").value);
-    if(!s||!e||!(p>0)){ $("distMsg").textContent="Fill all fields."; return; }
-    const btn=$("runDist"); btn.disabled=true;
-    const {error}=await sb.rpc("distribute_profit",{p_period_start:s,p_period_end:e,p_net_profit:p});
-    btn.disabled=false;
-    if(error){ $("distMsg").textContent="Error: "+error.message; return; }
-    $("distMsg").textContent="✅ Distribution done!";
-    paintProfit();
-  };
-}
-
-// ===== ACTIONS =====
 document.addEventListener("click",async ev=>{
-  const el=ev.target.closest("[data-approve],[data-reject]"); if(!el) return;
+  const el=ev.target.closest("[data-approve],[data-reject],[data-suspend]"); if(!el) return;
   el.disabled=true; say("");
-  const id=el.dataset.approve||el.dataset.reject;
-  const status=el.dataset.approve?"approved":"rejected";
+  const id=el.dataset.approve||el.dataset.reject||el.dataset.suspend;
+  const status=el.dataset.approve?"approved":(el.dataset.reject?"rejected":"suspended");
   const {error}=await sb.from("drivers").update({status}).eq("id",id);
   if(error){ say(error.message); el.disabled=false; return; }
-  paintPending();
+  loadDrivers(); loadDash();
 });
-init();
+
+// Bookings
+async function loadBookings(){
+  const {data,error}=await sb.from("bookings").select("*,cities(name)").order("created_at",{ascending:false}).limit(50);
+  if(error){ $("bookingsList").innerHTML='<div class="card"><p class="err">'+esc(error.message)+"</p></div>"; return; }
+  if(!data||!data.length){ $("bookingsList").innerHTML='<div class="card"><p class="muted" style="color:var(--muted)">No bookings yet.</p></div>'; return; }
+  $("bookingsList").innerHTML='<div class="card">'+data.map(b=>`
+    <div class="item">
+      <div class="row"><b>${esc(b.pickup_text)} → ${esc(b.drop_text)}</b><span class="badge-st">${esc(b.status.toUpperCase())}</span></div>
+      <div class="muted">${esc(b.vehicle_type)} · ${esc(b.cities?.name||"-")} · ₹${Math.round(b.final_fare||b.quoted_fare||0)}</div>
+    </div>`).join("")+"</div>";
+}
+loadBookings();
+
+// Profit distribution
+$("runDist").onclick=async()=>{
+  const s=$("pStart").value, e=$("pEnd").value, p=parseFloat($("pProfit").value);
+  if(!s||!e||!(p>0)){ $("distMsg").textContent="Fill all fields"; return; }
+  $("runDist").disabled=true;
+  const {error}=await sb.rpc("distribute_profit",{p_period_start:s,p_period_end:e,p_net_profit:p});
+  $("runDist").disabled=false;
+  if(error){ $("distMsg").textContent="Error: "+error.message; return; }
+  $("distMsg").textContent="✅ Distribution done!";
+  loadDistHistory();
+};
+
+async function loadDistHistory(){
+  const {data}=await sb.from("profit_distributions").select("*").order("distributed_at",{ascending:false}).limit(10);
+  $("distHistory").innerHTML=(data||[]).map(x=>`<div class="item"><b>${esc(x.period_start)} → ${esc(x.period_end)}</b><div class="muted">Net: ₹${Math.round(x.total_net_profit||0)} · Pool: ₹${Math.round(x.partner_pool||0)}</div></div>`).join("")||'<p class="muted" style="color:var(--muted)">No distributions yet.</p>';
+}
+loadDistHistory();
 </script></body></html>
