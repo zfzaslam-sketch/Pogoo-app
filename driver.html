@@ -28,8 +28,6 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .btn.danger{background:var(--red)}.btn.sm{padding:8px 10px;font-size:12px;border-radius:8px;margin-top:0}
 .err{color:var(--red);font-size:12px;margin-top:6px;text-align:center;font-weight:700}
 .ok{color:var(--goo);font-size:12px;margin-top:6px;text-align:center;font-weight:700}
-
-/* MAIN */
 .pad{padding:12px;display:flex;flex-direction:column;gap:10px}
 .card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);border:1px solid var(--line)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -50,14 +48,13 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .stats span{font-size:10.5px;color:var(--muted)}
 #tripMap{height:180px;border-radius:10px;margin-top:8px;border:1px solid var(--line)}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px}.chk input{width:18px;height:18px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 0;flex-shrink:0}
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 0;flex-shrink:0}
 nav button{border:0;background:none;font:inherit;font-size:10.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
 nav button.on{color:var(--navy);font-weight:800}
 details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px}
 summary{font-weight:800;cursor:pointer;color:var(--navy)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px}
 .modal-box{background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%}
-.modal-box h3{margin:0 0 8px}
 .status-box{padding:14px;border-radius:14px;text-align:center;margin-top:10px}
 .status-pending{background:#fff7ef;border:2px solid #ffb97a;color:#8a4b00}
 .status-rejected{background:#fdecea;border:2px solid #e74c3c;color:#922b21}
@@ -227,8 +224,8 @@ $("authBtn").onclick=async()=>{
   if(error) say(error.message);
 };
 
-$("signOutBtn").onclick=async()=>{ clearInterval(timer); await sb.auth.signOut(); };
-$("statusOut").onclick=async()=>{ await sb.auth.signOut(); };
+$("signOutBtn").onclick=async()=>{ clearInterval(timer); await sb.auth.signOut(); location.reload(); };
+$("statusOut").onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
 
 async function init(){
   clearInterval(timer);
@@ -253,6 +250,7 @@ async function init(){
   drv=data;
   showState("viewHome");
   paintHeader();
+  await paintPartner();
   refresh();
   timer=setInterval(()=>{ if(!document.hidden) refresh(); }, 5000);
 }
@@ -368,7 +366,7 @@ async function paintHistory(){
 
 async function paintPartner(){
   const {data:p}=await sb.from("driver_partners").select("*").eq("driver_id",me.id).maybeSingle();
-  if(!p){ $("partnerContent").innerHTML='<p class="muted">Not enrolled yet.</p>'; return; }
+  if(!p){ $("partnerContent").innerHTML='<p class="muted">Not enrolled yet. Contact POGOO.</p>'; return; }
   if(p.is_partner){
     const yrs=p.partner_since?((Date.now()-new Date(p.partner_since))/(1000*60*60*24*365)).toFixed(1):"0";
     $("partnerContent").innerHTML='<p class="ok" style="font-size:14px">✅ You are a Profit Partner!</p><p class="muted">Tenure: <b>'+yrs+' years</b></p><p class="muted">Total trips: <b>'+(p.total_trips||0)+'</b></p><p class="muted">Total earnings: <b>₹'+Number(p.total_amount||0).toLocaleString('en-IN')+'</b></p>';
