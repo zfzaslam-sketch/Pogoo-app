@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>POGOO</title>
 <meta name="theme-color" content="#0a2a6e">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root{--po:#f56a00;--goo:#0b9a5a;--navy:#0a2a6e;--bg:#f4f6fb;--line:#d8dfec;--muted:#5b6785;--white:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -13,8 +12,7 @@ body{margin:0;background:var(--bg);font:14px/1.4 system-ui,-apple-system,Roboto,
 .app{max-width:480px;margin:auto;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
 header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--navy);color:#fff;flex-shrink:0}
 .logo{font-size:22px;font-weight:900;font-style:italic}
-.logo .po{color:var(--po)}
-.logo .goo{color:#2ecc71}
+.logo .po{color:var(--po)}.logo .goo{color:#2ecc71}
 .badge{font-size:10px;font-weight:800;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:20px}
 .view{display:none;flex:1;overflow-y:auto;flex-direction:column}
 .view.active{display:flex}
@@ -38,8 +36,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .loc-card{display:flex;flex-direction:column;gap:8px}
 .loc-in{display:flex;align-items:center;gap:8px;background:#f4f6fb;padding:10px;border-radius:10px;cursor:pointer}
 .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
-.dot.g{background:var(--goo)}
-.dot.o{background:var(--po)}
+.dot.g{background:var(--goo)}.dot.o{background:var(--po)}
 .loc-text{flex:1;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--navy)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-top:2px}
 .chip{background:#f4f6fb;border:1px solid var(--line);padding:6px 10px;border-radius:15px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
@@ -55,14 +52,14 @@ header{display:flex;align-items:center;justify-content:space-between;padding:10p
 .book-footer .btn{margin-top:0}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;display:flex;align-items:flex-end;justify-content:center}
 .modal.hidden{display:none}
-.modal-box{background:#fff;width:100%;max-width:480px;height:80vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.modal-box{background:#fff;width:100%;max-width:480px;height:70vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
 .modal-head{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
 .modal-head b{font-size:15px}
 .close-btn{border:0;background:#f4f6fb;width:30px;height:30px;border-radius:50%;font-weight:900;font-size:16px;cursor:pointer}
 .search-area{padding:10px 14px;border-bottom:1px solid var(--line)}
 .search-area input{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;font:inherit;outline:none}
-.results{max-height:200px;overflow-y:auto;border-bottom:1px solid #eee}
-.res-item{padding:10px 14px;border-bottom:1px solid #eee;cursor:pointer}
+.results{flex:1;overflow-y:auto;padding:0 14px}
+.res-item{padding:12px 0;border-bottom:1px solid #eee;cursor:pointer}
 .res-item b{display:block;font-size:13px}
 .res-item small{color:var(--muted);font-size:11px}
 .view-pad{padding:14px}
@@ -95,14 +92,8 @@ nav button.on{color:var(--navy);font-weight:800}
         <button id="tabSignIn" class="on">Sign in</button>
         <button id="tabSignUp">Create account</button>
       </div>
-      <div class="field">
-        <label>EMAIL</label>
-        <input id="email" type="email" placeholder="you@example.com">
-      </div>
-      <div class="field">
-        <label>PASSWORD</label>
-        <input id="password" type="password" placeholder="••••••••">
-      </div>
+      <div class="field"><label>EMAIL</label><input id="email" type="email" placeholder="you@example.com"></div>
+      <div class="field"><label>PASSWORD</label><input id="password" type="password" placeholder="••••••••"></div>
       <button class="btn" id="authBtn">Sign in</button>
       <p class="err" id="authErr"></p>
     </div>
@@ -127,26 +118,15 @@ nav button.on{color:var(--navy);font-weight:800}
       </div>
       <div class="chips">
         <button class="chip" id="useMyLoc">📱 Current</button>
-        <button class="chip" id="setHome">🏠 Home</button>
-        <button class="chip" id="setOffice">🏢 Office</button>
         <button class="chip" id="addStopBtn">+ Stop</button>
       </div>
     </div>
 
     <div class="card">
       <div class="v-row" id="vehicles">
-        <div class="v-card active" data-type="Bike">
-          <img class="ico" src="bike.png" alt="Bike">
-          <strong>Bike</strong><small id="priceBike">₹40+</small>
-        </div>
-        <div class="v-card" data-type="3 Wheeler">
-          <img class="ico" src="auto.png" alt="3 Wheeler">
-          <strong>3 Wheeler</strong><small id="price3W">₹90+</small>
-        </div>
-        <div class="v-card" data-type="Tata Ace">
-          <img class="ico" src="ace.png" alt="Tata Ace">
-          <strong>Tata Ace</strong><small id="priceAce">₹180+</small>
-        </div>
+        <div class="v-card active" data-type="Bike"><img class="ico" src="bike.png"><strong>Bike</strong><small id="priceBike">₹40+</small></div>
+        <div class="v-card" data-type="3 Wheeler"><img class="ico" src="auto.png"><strong>3 Wheeler</strong><small id="price3W">₹90+</small></div>
+        <div class="v-card" data-type="Tata Ace"><img class="ico" src="ace.png"><strong>Tata Ace</strong><small id="priceAce">₹180+</small></div>
       </div>
       <div id="extraStops"></div>
       <div id="estimate" style="margin-top:10px;font-size:12.5px;color:var(--muted)">Select pickup & drop to see fare.</div>
@@ -211,7 +191,7 @@ nav button.on{color:var(--navy);font-weight:800}
       <button class="close-btn" onclick="closeSearch()">✕</button>
     </div>
     <div class="search-area">
-      <input id="searchInput" placeholder="Type building, area, place (e.g. Palayam)">
+      <input id="searchInput" placeholder="Type area name (e.g. Palayam)">
     </div>
     <div class="results" id="searchResults"></div>
   </div>
@@ -253,7 +233,7 @@ $("searchInput").addEventListener("input", (e) => {
   if(q.length < 2){ $("searchResults").innerHTML=""; return; }
   const matches = areas.filter(a => a.name.toLowerCase().includes(q));
   if(!matches.length){
-    $("searchResults").innerHTML="<p style='color:#777;padding:10px'>No local area found. Try 'Palayam', 'Mananchira' etc.</p>";
+    $("searchResults").innerHTML="<p style='color:#777;padding:10px'>No area found. Try: Palayam, Mananchira, Mavoor Road...</p>";
     return;
   }
   $("searchResults").innerHTML=matches.map(a => `<div class="res-item" onclick='selectLoc(${a.lat},${a.lng},"${esc(a.name)}")'><b>📍 ${esc(a.name)}</b><small>Local area</small></div>`).join("");
@@ -261,13 +241,8 @@ $("searchInput").addEventListener("input", (e) => {
 
 window.selectLoc = (lat, lng, name) => {
   const loc = { lat, lng, name: name, area: name };
-  if(searchMode === "pickup"){
-    pickup = loc;
-    $("pickupText").textContent = name;
-  } else {
-    drop = loc;
-    $("dropText").textContent = name;
-  }
+  if(searchMode === "pickup"){ pickup = loc; $("pickupText").textContent = name; }
+  else { drop = loc; $("dropText").textContent = name; }
   showEst();
   closeSearch();
 };
@@ -304,36 +279,12 @@ $("useMyLoc").onclick=()=>{
   navigator.geolocation.getCurrentPosition(p=>{
     const lat=p.coords.latitude,lng=p.coords.longitude;
     const a=near(lat,lng);
-    if(a){
-      pickup={lat,lng,name:a.name,area:a.name};
-      $("pickupText").textContent = a.name;
-      showEst();
-    } else {
-      pickup={lat,lng,name:"Current Location",area:"Current Location"};
-      $("pickupText").textContent = "Current Location";
-      showEst();
-    }
+    if(a){ pickup={lat,lng,name:a.name,area:a.name}; $("pickupText").textContent = a.name; showEst(); }
+    else { pickup={lat,lng,name:"Current Location",area:"Current Location"}; $("pickupText").textContent = "Current Location"; showEst(); }
   }, e=>{
     $("pickupText").textContent = "Pickup location";
     alert("Location error: " + e.message);
   }, {enableHighAccuracy:true});
-};
-
-$("setHome").onclick=()=>{
-  if(!city) return;
-  const n=prompt("Enter Home area:");
-  if(!n) return;
-  const m=areas.find(a=>a.name.toLowerCase().includes(n.toLowerCase()));
-  if(m){ pickup={lat:m.lat,lng:m.lng,name:m.name,area:m.name}; $("pickupText").textContent=m.name; showEst(); }
-  else alert("Area not found");
-};
-$("setOffice").onclick=()=>{
-  if(!city) return;
-  const n=prompt("Enter Office area:");
-  if(!n) return;
-  const m=areas.find(a=>a.name.toLowerCase().includes(n.toLowerCase()));
-  if(m){ drop={lat:m.lat,lng:m.lng,name:m.name,area:m.name}; $("dropText").textContent=m.name; showEst(); }
-  else alert("Area not found");
 };
 
 $("vehicles").onclick=e=>{
@@ -376,13 +327,8 @@ function showV(id){
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showV(b.dataset.view));
 
 sb.auth.onAuthStateChange((_,s)=>{
-  if(s){
-    $("profileEmail").textContent=s.user.email;
-    showV("viewBook");
-    loadBookings(s.user.id);
-  } else {
-    showV("viewAuth");
-  }
+  if(s){ $("profileEmail").textContent=s.user.email; showV("viewBook"); loadBookings(s.user.id); }
+  else { showV("viewAuth"); }
 });
 
 $("bookBtn").onclick=async()=>{
@@ -393,34 +339,29 @@ $("bookBtn").onclick=async()=>{
   if(!city||!pickup||!drop){ $("bookErr").textContent="Select city, pickup & drop"; return; }
   const b=calc(pickup,drop,type,stops); if(!b) return;
   $("bookBtn").disabled=true;
-  
-  const pickupOtp = Math.floor(1000 + Math.random()*9000).toString();
-  const dropOtp = Math.floor(1000 + Math.random()*9000).toString();
-  
   const stopsText = stops.length ? "Extra stops: " + stops.map(s=>s.name).join(" | ") : "";
   const goodsAll = [$("goodsType").value, stopsText].filter(Boolean).join(" · ");
-  
-  const {data:bookingData, error} = await sb.from("bookings").insert({
-    customer_id: session.user.id, city_id: city,
-    pickup_text: pickup.area||pickup.name, drop_text: drop.area||drop.name,
-    pickup_lat: pickup.lat, pickup_lng: pickup.lng, drop_lat: drop.lat, drop_lng: drop.lng,
-    vehicle_type: type, goods_note: goodsAll||null,
-    payment_method: $("paymentMethod").value,
-    distance_km: b.km, base_fare: b.base, distance_fare: b.dist, time_fare: b.tm, extra_stop_fare: b.exF,
-    quoted_fare: b.q,
-    pickup_otp: pickupOtp, drop_otp: dropOtp
-  }).select().single();
-  
+  const {data:bookingId, error} = await sb.rpc("create_booking",{
+    p_city_id: city,
+    p_pickup_text: pickup.area||pickup.name,
+    p_drop_text: drop.area||drop.name,
+    p_pickup_lat: pickup.lat, p_pickup_lng: pickup.lng,
+    p_drop_lat: drop.lat, p_drop_lng: drop.lng,
+    p_vehicle_type: type,
+    p_goods_note: goodsAll||null,
+    p_payment_method: $("paymentMethod").value,
+    p_distance_km: b.km, p_base_fare: b.base, p_distance_fare: b.dist,
+    p_time_fare: b.tm, p_extra_stop_fare: b.exF, p_quoted_fare: b.q
+  });
   $("bookBtn").disabled=false;
   if(error){ $("bookErr").textContent=error.message; return; }
-  
-  if(stops.length > 0 && bookingData){
-    const stopsData = stops.map((s,i)=>({ booking_id: bookingData.id, seq: i+1, address: s.name }));
-    await sb.from("booking_stops").insert(stopsData);
+  if(stops.length > 0){
+    await sb.from("booking_stops").insert(stops.map((s,i)=>({booking_id:bookingId,seq:i+1,address:s.name})));
   }
-  
+  const {data:otpData} = await sb.rpc("get_booking_otp",{p_id:bookingId});
+  const o = otpData && otpData[0] ? otpData[0] : {};
   $("bookErr").style.color="#0b9a5a";
-  $("bookErr").textContent="✅ Booked! Pickup OTP: "+pickupOtp+" | Drop OTP: "+dropOtp;
+  $("bookErr").textContent="✅ Booked! Pickup OTP: "+(o.pickup_otp||"-")+" | Drop OTP: "+(o.drop_otp||"-");
   loadBookings(session.user.id);
 };
 
@@ -432,10 +373,7 @@ async function loadBookings(uid){
     const st=r.status, cls=st==="delivered"?"done":(st==="cancelled"?"off":"");
     const fare=r.final_fare!=null?`₹${Math.round(r.final_fare)}`:(r.quoted_fare!=null?`₹${Math.round(r.quoted_fare)}`:"—");
     return `<div class="bk-card">
-      <div class="bk-top">
-        <b>${esc(r.pickup_text)} → ${esc(r.drop_text)}</b>
-        <span class="badge-st ${cls}">${esc(st.toUpperCase())}</span>
-      </div>
+      <div class="bk-top"><b>${esc(r.pickup_text)} → ${esc(r.drop_text)}</b><span class="badge-st ${cls}">${esc(st.toUpperCase())}</span></div>
       <div class="muted">${esc(r.vehicle_type)} · ${fare}</div>
       ${r.pickup_otp && (st==="pending"||st==="accepted"||st==="at_pickup")?`<div class="otp-box"><div class="label">PICKUP OTP</div><div class="code">${esc(r.pickup_otp)}</div><div class="hint">ഡ്രൈവർക്ക് ഈ OTP കൊടുക്കുക</div></div>`:""}
       ${r.drop_otp && st==="picked_up"?`<div class="otp-box"><div class="label">DROP OTP</div><div class="code">${esc(r.drop_otp)}</div><div class="hint">ഡ്രൈവർക്ക് ഈ OTP കൊടുക്കുക</div></div>`:""}
@@ -448,8 +386,7 @@ async function loadBookings(uid){
   const {data:{session}}=await sb.auth.getSession();
   if(session){
     $("profileEmail").textContent=session.user.email;
-    showV("viewBook");
-    loadBookings(session.user.id);
+    showV("viewBook"); loadBookings(session.user.id);
     const f=$("citySelect").options[1]?.value;
     if(f){ $("citySelect").value=f; await loadCity(f); }
   }
