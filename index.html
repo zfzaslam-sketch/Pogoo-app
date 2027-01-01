@@ -153,6 +153,15 @@ nav button.on{color:var(--navy);font-weight:800}
           <option value="wallet">POGOO Wallet</option>
         </select>
       </div>
+      <div class="field">
+        <label>OTP VERIFICATION</label>
+        <select id="otpMode">
+          <option value="both">Both Pickup + Drop OTP</option>
+          <option value="pickup">Pickup OTP only</option>
+          <option value="drop">Drop OTP only</option>
+          <option value="none">No OTP - Normal delivery</option>
+        </select>
+      </div>
     </div>
   </div>
 
@@ -351,7 +360,8 @@ $("bookBtn").onclick=async()=>{
     p_goods_note: goodsAll||null,
     p_payment_method: $("paymentMethod").value,
     p_distance_km: b.km, p_base_fare: b.base, p_distance_fare: b.dist,
-    p_time_fare: b.tm, p_extra_stop_fare: b.exF, p_quoted_fare: b.q
+    p_time_fare: b.tm, p_extra_stop_fare: b.exF, p_quoted_fare: b.q,
+    p_otp_mode: $("otpMode").value
   });
   $("bookBtn").disabled=false;
   if(error){ $("bookErr").textContent=error.message; return; }
@@ -359,9 +369,13 @@ $("bookBtn").onclick=async()=>{
     await sb.from("booking_stops").insert(stops.map((s,i)=>({booking_id:bookingId,seq:i+1,address:s.name})));
   }
   const {data:otpData} = await sb.rpc("get_booking_otp",{p_id:bookingId});
-  const o = otpData && otpData[0] ? otpData[0] : {};
+  const o = otpData || {};
+  let msg = "✅ Booked!";
+  if(o.pickup_otp) msg += " Pickup OTP: " + o.pickup_otp;
+  if(o.drop_otp) msg += " Drop OTP: " + o.drop_otp;
+  if(!o.pickup_otp && !o.drop_otp) msg += " Normal delivery (no OTP)";
   $("bookErr").style.color="#0b9a5a";
-  $("bookErr").textContent="✅ Booked! Pickup OTP: "+(o.pickup_otp||"-")+" | Drop OTP: "+(o.drop_otp||"-");
+  $("bookErr").textContent=msg;
   loadBookings(session.user.id);
 };
 
